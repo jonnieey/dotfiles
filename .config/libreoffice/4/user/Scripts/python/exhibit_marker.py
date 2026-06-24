@@ -3,6 +3,26 @@
 import re
 import uno
 
+# ------------------------------------------------------------------
+# Recognised party keywords and their preferred output order.
+# Add new parties here — no other code needs to change.
+# ------------------------------------------------------------------
+PARTY_KEYWORDS = [
+    "PLAINTIFF", "DEFENDANT",
+    "PETITIONER", "RESPONDENT",
+    "EMPLOYEE", "CARRIER",
+]
+PARTY_ORDER = {name: idx for idx, name in enumerate(PARTY_KEYWORDS)}
+
+
+def _detect_party(text):
+    """Return the UPPERCASE party name found in text, or None."""
+    for keyword in PARTY_KEYWORDS:
+        if re.search(rf'\b{keyword}\b', text, re.IGNORECASE):
+            return keyword
+    return None
+
+
 def mark_exhibits(*args):
     ctx = uno.getComponentContext()
     doc = XSCRIPTCONTEXT.getDocument()
@@ -11,7 +31,7 @@ def mark_exhibits(*args):
 
     # ------------------------------------------------------------------
     # Step 1: Find exhibit tags
-    # Supports: Exhibit 1, Exhibit 1A, Exhibit A  (letter-only added)
+    # Supports: Exhibit 1, Exhibit 1A, Exhibit A
     # ------------------------------------------------------------------
     search_desc = doc.createSearchDescriptor()
     search_desc.setPropertyValue("SearchRegularExpression", True)
@@ -25,54 +45,47 @@ def mark_exhibits(*args):
         return None
 
     # ------------------------------------------------------------------
-    # Step 2: Extract exhibit info — split by party
+    # Step 2: Extract exhibit info — keyed by detected party
     # ------------------------------------------------------------------
-    plaintiff_exhibits = {}
-    defendant_exhibits = {}
+    exhibits_by_party = {}   # { "PLAINTIFF": {"A": ("DOC", 3), ...}, ... }
 
     for i in range(found_ranges.getCount()):
         text_range = found_ranges.getByIndex(i)
         match_text = text_range.getString()
 
-        # Extract exhibit ID — number+letter, number only, OR letter only
+        # Exhibit ID: number+letter, number only, or letter only
         m = re.search(r'Exhibit\s+(\d+[A-Za-z]?|[A-Za-z]+)', match_text, re.IGNORECASE)
         if not m:
             continue
         exhibit_id = m.group(1).upper()
 
-        # Detect party from tag text; default to plaintiff when ambiguous
-        is_defendant = bool(re.search(r'\bdefendant\b', match_text, re.IGNORECASE))
-        is_plaintiff = bool(re.search(r'\bplaintiff\b', match_text, re.IGNORECASE))
-        if is_defendant and not is_plaintiff:
-            party = "defendant"
-        else:
-            party = "plaintiff"
+        # Detect party; default to PLAINTIFF when none found
+        party = _detect_party(match_text) or "PLAINTIFF"
 
-        # Get page number
+        # Page number
         controller.select(text_range)
         view_cursor = controller.getViewCursor()
         page_num = view_cursor.getPage()
 
-        # Priority 1: [TAG]
+        # Description — Priority 1: [TAG], Priority 2: Composite, else DOCUMENT
         tag_match = re.search(r'\[\s*([A-Za-z ]+)\s*\]', match_text)
         if tag_match:
             description = tag_match.group(1).strip().upper()
+        elif re.search(r'Composite\s+Exhibit', match_text, re.IGNORECASE):
+            description = "COMPOSITE EXHIBIT"
         else:
-            if re.search(r'Composite\s+Exhibit', match_text, re.IGNORECASE):
-                description = "COMPOSITE EXHIBIT"
-            else:
-                description = "DOCUMENT"
+            description = "DOCUMENT"
 
         # Remove [TAG] from document text
         clean_text = re.sub(r'\s*\[\s*[A-Za-z ]+\s*\]', '', match_text)
         text_range.setString(clean_text)
 
-        # Store first occurrence only
-        target = defendant_exhibits if party == "defendant" else plaintiff_exhibits
-        if exhibit_id not in target:
-            target[exhibit_id] = (description, page_num)
+        # Store first occurrence per party
+        exhibits_by_party.setdefault(party, {})
+        if exhibit_id not in exhibits_by_party[party]:
+            exhibits_by_party[party][exhibit_id] = (description, page_num)
 
-    if not plaintiff_exhibits and not defendant_exhibits:
+    if not exhibits_by_party:
         _show_message(doc, "Could not parse any exhibit numbers.")
         return None
 
@@ -82,39 +95,36 @@ def mark_exhibits(*args):
     def sort_key(exhibit_id):
         m = re.match(r'^(\d+)([A-Za-z]?)$', exhibit_id)
         if m:
-            # Numeric (with optional letter suffix): sort numerically
             return (1, int(m.group(1)), m.group(2).upper())
-        # Letter-only (A, B, AA …): sort alphabetically, listed first
-        return (0, 0, exhibit_id.upper())
+        return (0, 0, exhibit_id.upper())   # letter-only sorts first
 
     # ------------------------------------------------------------------
-    # Step 4: Build a formatted section for one party
+    # Step 4: Build formatted section for one party
     # ------------------------------------------------------------------
-    def build_section(title, exhibits_dict, show_title=True):
-        if not exhibits_dict:
-            return ""
+    multiple_parties = len(exhibits_by_party) > 1
+
+    def build_section(party_name, exhibits_dict):
         sorted_ex = sorted(exhibits_dict.items(), key=lambda x: sort_key(x[0]))
-        rows = [f"{'':>3}{ex_id:<14}{desc:<37}{page}"
+        rows = [f"{'':>3}{ex_id:<14}{desc:<37}{page}\n"
                 for ex_id, (desc, page) in sorted_ex]
-        if show_title:
-            header = f"{title}\n{'EXHIBIT':<17}{'DESCRIPTION':<37}PAGE"
-            return header + "\n\n" + "\n".join(rows)
-        else:
-            header = f"{'EXHIBIT':<17}{'DESCRIPTION':<37}PAGE"
-            return header + "\n\n" + "\n".join(rows)
+        col_header = f"{'EXHIBIT':<17}{'DESCRIPTION':<37}PAGE"
+        if multiple_parties:
+            return f"{party_name}'S EXHIBITS\n{col_header}\n" + "\n".join(rows)
+        return col_header + "\n" + "\n".join(rows)
 
-    both_present = bool(plaintiff_exhibits) and bool(defendant_exhibits)
+    # ------------------------------------------------------------------
+    # Step 5: Order sections by PARTY_ORDER; unknown parties go last
+    # ------------------------------------------------------------------
+    ordered_parties = sorted(
+        exhibits_by_party.keys(),
+        key=lambda p: PARTY_ORDER.get(p, len(PARTY_ORDER))
+    )
 
-    sections = []
-    if plaintiff_exhibits:
-        sections.append(build_section("PLAINTIFF'S EXHIBITS", plaintiff_exhibits, show_title=both_present))
-    if defendant_exhibits:
-        sections.append(build_section("DEFENDANT'S EXHIBITS", defendant_exhibits, show_title=both_present))
-
+    sections = [build_section(p, exhibits_by_party[p]) for p in ordered_parties]
     index_text = "\n\n".join(sections)
 
     # ------------------------------------------------------------------
-    # Step 5: Replace [MARKED EXHIBITS] marker
+    # Step 6: Replace [MARKED EXHIBITS] marker
     # ------------------------------------------------------------------
     marker_search = doc.createSearchDescriptor()
     marker_search.setPropertyValue("SearchRegularExpression", False)
@@ -128,12 +138,12 @@ def mark_exhibits(*args):
     cursor = text.createTextCursorByRange(marker_range)
     cursor.setString(index_text)
 
-    total = len(plaintiff_exhibits) + len(defendant_exhibits)
-    p_count = len(plaintiff_exhibits)
-    d_count = len(defendant_exhibits)
-    _show_message(doc,
-        f"Done! {total} exhibit(s) indexed — "
-        f"{p_count} Plaintiff's, {d_count} Defendant's.")
+    total = sum(len(v) for v in exhibits_by_party.values())
+    summary = ", ".join(
+        f"{len(exhibits_by_party[p])} {p.capitalize()}'s"
+        for p in ordered_parties
+    )
+    _show_message(doc, f"Done! {total} exhibit(s) indexed — {summary}.")
     return None
 
 
@@ -149,6 +159,5 @@ def _show_message(doc, msg):
         msg
     )
     msgbox.execute()
-
 
 g_exportedScripts = (mark_exhibits,)

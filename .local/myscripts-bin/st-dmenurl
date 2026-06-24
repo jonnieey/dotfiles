@@ -24,11 +24,12 @@ todo() {
 
     case "$option" in
     "Go-to")
-        browser=$(echo -e "qutebrowser\nqutebrowser-private\nw3m" | rofi -dmenu -i -l 3 -p "Browser") || exit
+        browser=$(echo -e "qutebrowser\nqutebrowser-private\nw3m\nchrome" | rofi -dmenu -i -l 6 -p "Browser") || exit
         case "$browser" in
         "qutebrowser") qutebrowser "${urlsarray[0]}" ;;
         "qutebrowser-private") $PRIVBROWSER "${urlsarray[0]}" ;;
-        "w3m") st -e w3m "${urlsarray[0]}" ;;
+        "w3m") kitty w3m "${urlsarray[0]}" ;;
+        "chrome") google-chrome-stable "${urlsarray[0]}" ;;
         esac
         ;;
     "yank")

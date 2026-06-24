@@ -171,7 +171,7 @@ MarkTimestamp=true
 # Set it to -1 (or empty) to remove this limit.
 # If running in long mode, this setting is overriden by MinFilenameTrim
 # whenever MaxFilenameLen is smaller than MinFilenameTrim.
-MaxFilenameLen=42
+MaxFilenameLen=60
 
 # Trim file names longer than MaxFilenameLen.
 TruncateNames=true

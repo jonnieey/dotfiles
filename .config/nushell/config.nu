@@ -33,6 +33,7 @@ $env.CARGO_HOME = '/home/sato/.cargo'
 use std/util "path add"
 path add "~/.local/bin"
 path add "/home/sato/bin"
+path add "/home/sato/go/bin"
 path add "~/.local/myscripts-bin"
 path add ($env.CARGO_HOME | path join "bin")
 

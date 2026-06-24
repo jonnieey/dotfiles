@@ -6,7 +6,7 @@ commands:
   - /bin/sh
   - -c
   default_query: {}
-editor: neovim
+editor: nvim
 pager: {}
 ignore_certificate_hosts: []
 large_body_size: 1000000
@@ -30,7 +30,7 @@ input_bindings:
   reload_collection:
   - f5
   history:
-  - h
+  - T
   search:
   - /
   export:

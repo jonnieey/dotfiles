@@ -4,7 +4,7 @@ alias grep = grep --color=auto
 alias restartnm = sudo systemctl restart NetworkManager
 alias ddgr = ddgr -n 5 --unsafe --colors ofglxy
 alias mntand = jmtpfs ~/.android_mount/
-alias mpvc = mpvc -S "$XDG_RUNTIME_DIR/.umpv_socket"
+# alias mpvc = mpvc -S "$XDG_RUNTIME_DIR/.umpv_socket"
 alias spt = spotify_player
 
 def run-nchat [service: string, ...args] {

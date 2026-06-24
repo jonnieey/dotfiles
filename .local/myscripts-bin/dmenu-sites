@@ -102,13 +102,13 @@ case $site in
 	$BROWSER 'https://alx-intranet.hbtn.io/'
 	;;
 "Chatbots")
-	chatbotsites=("ChatGPT" "Gemini" "DeepSeek" "Grok")
+	chatbotsites=("ChatGPT" "Gemini" "DeepSeek" "Grok" "Claude" "Deepwiki")
 	chatbotsite=$(printf '%s\n' "${chatbotsites[@]}" | mydmenu "Chatbots")
 
 	case $chatbotsite in
 	"ChatGPT")
 		# tabbed -n 'vimb' -c vimb 'https://chat.openai.com/chat/' -e
-		$BROWSER 'https://chat.openai.com/chat/'
+		$BROWSER 'https://chat.openai.com/'
 		;;
 	"Gemini")
 		$BROWSER 'https://gemini.google.com/app'
@@ -118,6 +118,12 @@ case $site in
 		;;
 	"Grok")
 		$BROWSER "https://grok.com/"
+		;;
+	"Claude")
+		$BROWSER "https://claude.ai/chat/"
+		;;
+	"Deepwiki")
+		$BROWSER "https://deepwiki.com/"
 		;;
 	esac
 	;;

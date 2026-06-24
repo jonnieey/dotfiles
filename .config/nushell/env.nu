@@ -16,3 +16,6 @@
 #
 # You can remove these comments if you want or leave
 # them for future reference.
+
+$env.BROWSER = "qutebrowser"
+$env.CLIFM_SHELL = "zsh"

@@ -233,7 +233,8 @@ local config = {
              {{command}}
 
         ]]
-      local agent = gp.get_chat_agent()
+      -- local agent = gp.get_chat_agent()
+      local agent = gp.get_command_agent()
       -- gp.info('Debugging selection with agent: ' .. agent.name)
       gp.Prompt(params, gp.Target.vnew, agent, template, nil, nil)
     end,
