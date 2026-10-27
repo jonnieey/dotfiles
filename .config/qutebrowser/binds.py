@@ -11,3 +11,7 @@ config.bind("\\dl", ":set colors.webpage.darkmode.enabled false")
 config.bind(",a", "hint links spawn --userscript aria2-with-cookies {hint-url}")
 config.bind(',a', 'hint links spawn sh -c "echo \'{hint-url}\' >> ~/Music/todownload.txt"')
 config.bind(',T', ':open https://translate.google.com/translate?sl=auto&tl=en&u={url:pretty}')
+config.bind(
+    ",y",
+    'hint links spawn sh -c \'yt-dlp -x --audio-format m4a -o "~/Music/New/%(title)s.%(ext)s" "{hint-url}"\'',
+)

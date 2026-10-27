@@ -72,7 +72,7 @@ local function insert_next_day_entry(offset)
   local last_date = get_last_date()
   if last_date then
     local next_date = get_next_day(last_date, offset)
-    local entry = { next_date .. ' *', '    Assets:Checking:Mpesa' }
+    local entry = { next_date .. ' *', '  Assets:Checking:Mpesa' }
     vim.api.nvim_put(entry, 'l', true, true)
   else
     print 'No date found in the ledger file.'

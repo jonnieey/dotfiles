@@ -191,7 +191,18 @@ function cpu_usage() {
 
 }
 
-while getopts "bBtdmcs" opt; do
+function claude_session_limits() {
+    # show claude session limits (daily/weekly)
+    token=$(jq -r '.claudeAiOauth.accessToken' "$HOME/.claude/.credentials.json")
+
+    curl -fsS --compressed --max-time 15 \
+        https://api.anthropic.com/api/oauth/usage \
+        -H "Authorization: Bearer $token" \
+        -H "anthropic-beta: oauth-2025-04-20" |
+        jq -r '"◴ \(.five_hour.utilization) ▦ \(.seven_day.utilization)"'
+}
+
+while getopts "bBtdmcsl" opt; do
     case ${opt} in b)
         battery
         ;;
@@ -218,6 +229,10 @@ while getopts "bBtdmcs" opt; do
     s)
         shift
         default_ssid
+        ;;
+    l)
+        shift
+        claude_session_limits
         ;;
     *)
         usage

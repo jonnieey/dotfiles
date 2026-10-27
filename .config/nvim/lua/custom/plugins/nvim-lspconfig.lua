@@ -77,17 +77,17 @@ return {
         -- Add other LSP servers as needed
         -- rust_analyzer = {},
         -- tsserver = {},
-        beancount = {
-          init_options = {
-            formatting = {},
-            diagnostic_flags = { '!' },
-          },
-          on_attach = function(client, bufnr)
-            -- Disable LSP formatting
-            client.server_capabilities.documentFormattingProvider = false
-            client.server_capabilities.documentRangeFormattingProvider = false
-          end,
-        },
+        -- beancount = {
+        -- init_options = {
+        --   formatting = {},
+        --   diagnostic_flags = { '!' },
+        -- },
+        -- on_attach = function(client, bufnr)
+        --   -- Disable LSP formatting
+        --   client.server_capabilities.documentFormattingProvider = false
+        --   client.server_capabilities.documentRangeFormattingProvider = false
+        -- end,
+        -- },
       }
 
       -- Mason setup
@@ -117,6 +117,8 @@ return {
           end,
         },
       }
+
+      require 'custom.configs.rledger'
     end,
   },
 }

@@ -2,6 +2,7 @@ return {
   'hxueh/beancount.nvim',
   ft = { 'beancount', 'bean' },
   lazy = true,
+  enabled = false,
   config = function()
     -- require('nvim-treesitter.configs').setup {
     --   highlight = { enable = true },

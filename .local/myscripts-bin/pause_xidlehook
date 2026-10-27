@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Find the PID of xidlehook (assumes a single instance)
+pid=$(pgrep -x "xidlehook")
+
+if [ -z "$pid" ]; then
+    echo "xidlehook is not running"
+    exit 1
+fi
+
+echo "Pausing xidlehook (PID: $pid)"
+kill -STOP "$pid"
+
+echo "Sleeping for $1 hours..."
+sleep "$1"h
+
+echo "Resuming xidlehook (PID: $pid)"
+kill -CONT "$pid"
+
+echo "Done."

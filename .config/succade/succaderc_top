@@ -1,6 +1,6 @@
 [topbar]
 name = "LEMONBAR"
-blocks = "volume mpd | kegelpy | cpu mem root home pomopy"
+blocks = "volume mpd claude | kegelpy | cpu mem root home pomopy"
 height = 16
 areas = 16
 width = 1366
@@ -13,7 +13,7 @@ bottom=false
 
 [toprightbar]
 name = "LEMONBAR"
-blocks = "volume mpd | kegelpy | cpu mem root home pomopy"
+blocks = "volume mpd claude | kegelpy | cpu mem root home pomopy"
 height = 16
 areas = 16
 width = 1440
@@ -80,3 +80,8 @@ interval = 1
 command = "sb-modules -c"
 margin = 1
 interval = 1
+
+[claude]
+command = "sb-modules -l"
+margin = 1
+interval = 5

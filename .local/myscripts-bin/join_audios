@@ -1,0 +1,61 @@
+#!/bin/bash
+set -euo pipefail
+
+if [ $# -lt 2 ]; then
+  echo "Usage: $0 <file1> <file2> [file3 ...]"
+  echo "Joins two or more same-format audio files into one."
+  exit 1
+fi
+
+read_format() {
+  ffprobe -v error -show_entries stream=codec_name,sample_rate,channels \
+    -of csv=p=0 "$1" | head -1
+}
+
+first="$1"
+fmt1=$(read_format "$first")
+codec1=$(echo "$fmt1" | cut -d, -f1)
+rate1=$(echo "$fmt1"  | cut -d, -f2)
+ch1=$(echo "$fmt1"   | cut -d, -f3)
+
+if [ -z "$codec1" ] || [ -z "$rate1" ] || [ -z "$ch1" ]; then
+  echo "Error: could not read audio format from '$first'."
+  exit 1
+fi
+
+shift
+
+for f in "$@"; do
+  fmt=$(read_format "$f")
+  codec=$(echo "$fmt" | cut -d, -f1)
+  rate=$(echo "$fmt"  | cut -d, -f2)
+  ch=$(echo "$fmt"   | cut -d, -f3)
+
+  if [ "$codec" != "$codec1" ] || [ "$rate" != "$rate1" ] || [ "$ch" != "$ch1" ]; then
+    echo "Error: '$f' is incompatible."
+    echo "  Expected: codec=$codec1, sample_rate=$rate1, channels=$ch1"
+    echo "  Got:      codec=$codec, sample_rate=$rate, channels=$ch"
+    echo ""
+    echo "Hint: Convert files to matching format first, e.g.:"
+    echo "  ffmpeg -i \"$f\" -c:a libmp3lame -q:a 2 \"${f%.*}_fixed.${f##*.}\""
+    exit 1
+  fi
+done
+
+output="${first%.*}_joined.${first##*.}"
+
+list=$(mktemp)
+err=$(mktemp)
+trap 'rm -f "$list" "$err"' EXIT
+
+echo "file '$(realpath "$first")'" >> "$list"
+for f in "$@"; do
+  echo "file '$(realpath "$f")'" >> "$list"
+done
+
+ffmpeg -v error -f concat -safe 0 -i "$list" -c copy -y "$output" 2>"$err"
+rc=$?
+grep -v "non monotonically increasing" < "$err" || true
+if [ $rc -ne 0 ]; then exit $rc; fi
+
+echo "Joined: $output"

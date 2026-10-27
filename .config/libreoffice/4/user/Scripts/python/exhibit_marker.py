@@ -68,7 +68,7 @@ def mark_exhibits(*args):
         page_num = view_cursor.getPage()
 
         # Description — Priority 1: [TAG], Priority 2: Composite, else DOCUMENT
-        tag_match = re.search(r'\[\s*([A-Za-z ]+)\s*\]', match_text)
+        tag_match = re.search(r'\[\s*([^\]]+?)\s*\]', match_text)
         if tag_match:
             description = tag_match.group(1).strip().upper()
         elif re.search(r'Composite\s+Exhibit', match_text, re.IGNORECASE):
@@ -77,7 +77,7 @@ def mark_exhibits(*args):
             description = "DOCUMENT"
 
         # Remove [TAG] from document text
-        clean_text = re.sub(r'\s*\[\s*[A-Za-z ]+\s*\]', '', match_text)
+        clean_text = re.sub(r'\s*\[\s*[^\]]+\s*\]', '', match_text)
         text_range.setString(clean_text)
 
         # Store first occurrence per party
@@ -105,12 +105,12 @@ def mark_exhibits(*args):
 
     def build_section(party_name, exhibits_dict):
         sorted_ex = sorted(exhibits_dict.items(), key=lambda x: sort_key(x[0]))
-        rows = [f"{'':>3}{ex_id:<14}{desc:<37}{page}\n"
+        rows = [f"{'':>3}{ex_id:<14}{desc:<37}{page}"
                 for ex_id, (desc, page) in sorted_ex]
-        col_header = f"{'EXHIBIT':<17}{'DESCRIPTION':<37}PAGE"
+        col_header = f"{'EXHIBIT':<17}{'DESCRIPTION':<37}PAGE\n"
         if multiple_parties:
             return f"{party_name}'S EXHIBITS\n{col_header}\n" + "\n".join(rows)
-        return col_header + "\n" + "\n".join(rows)
+        return col_header + "\n\n" + "\n".join(rows)
 
     # ------------------------------------------------------------------
     # Step 5: Order sections by PARTY_ORDER; unknown parties go last

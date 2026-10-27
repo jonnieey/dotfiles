@@ -51,7 +51,8 @@ interval = 1
 
 [date]
 command = "date +'%A %d %B %R'"
-mouse-right = 'st -g 60x20+760+320 -e calcurse'
+mouse-right = 'st -g 60x20+760+320 -e chroncal'
+mouse-left = 'st -g 60x20+760+320 -e timer'
 interval = 1
 
 [battery]

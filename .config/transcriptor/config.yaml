@@ -1,3 +1,9 @@
-base_dir: /home/sato/.local/share/transcriptor
+base_dir: /home/sato/.local/share/lexiflow
+conversion_rate: 0.0
+currency_receive_country: ''
+currency_segment: ''
+currency_send_country: us
 date_format: '%Y-%m-%d'
+display_currency: USD
+invoice_currency: USD
 invoice_theme: blue

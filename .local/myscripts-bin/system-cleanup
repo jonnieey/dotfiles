@@ -1,0 +1,218 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+###############################################################################
+# Helpers
+###############################################################################
+
+log() {
+    printf "\n==> %s\n" "$*"
+}
+
+run() {
+    echo " -> $*"
+    "$@"
+}
+
+###############################################################################
+# Cleanup functions
+###############################################################################
+
+cleanup_docker() {
+    command -v docker >/dev/null || return
+
+    log "Docker"
+
+    run docker builder prune -af
+    run docker image prune -af
+    run docker container prune -f
+    run docker network prune -f
+}
+
+cleanup_docker_all() {
+    command -v docker >/dev/null || return
+
+    log "Docker (Aggressive)"
+
+    run docker system prune -af --volumes
+}
+
+cleanup_uv() {
+    command -v uv >/dev/null || return
+
+    log "uv"
+
+    run uv cache prune
+}
+
+cleanup_pacman() {
+    command -v paccache >/dev/null || return
+
+    log "Pacman"
+
+    run sudo paccache -rvk3
+    run sudo paccache -ruk0
+}
+
+cleanup_yay() {
+    command -v yay >/dev/null || return
+
+    log "yay"
+
+    run yay -Sc --noconfirm
+}
+
+cleanup_orphans() {
+    log "Removing orphan packages"
+
+    local pkgs
+    pkgs=$(pacman -Qtdq 2>/dev/null || true)
+
+    [[ -z "$pkgs" ]] && {
+        echo "No orphan packages."
+        return
+    }
+
+    run sudo pacman -Rns $pkgs
+}
+
+cleanup_journal() {
+    log "Journal"
+
+    run sudo journalctl --vacuum-time=14d
+}
+
+# cleanup_python() {
+#     log "Python caches"
+#
+#     find "$HOME" \
+#         -type d \
+#         \( \
+#         -name "__pycache__" \
+#         -o -name ".pytest_cache" \
+#         -o -name ".mypy_cache" \
+#         -o -name ".ruff_cache" \
+#         -o -name ".hypothesis" \
+#         \) \
+#         -prune \
+#         -exec rm -rf {} +
+# }
+#
+cleanup_pip() {
+    command -v pip >/dev/null && run pip cache purge || true
+    command -v pip3 >/dev/null && run pip3 cache purge || true
+}
+
+cleanup_user_cache() {
+    log "User cache"
+
+    rm -rf ~/.cache/thumbnails/* 2>/dev/null || true
+}
+
+###############################################################################
+# Composite targets
+###############################################################################
+
+cleanup_all() {
+    cleanup_docker
+    cleanup_uv
+    cleanup_pacman
+    cleanup_yay
+    # cleanup_python
+    cleanup_pip
+    cleanup_journal
+    cleanup_user_cache
+}
+
+cleanup_aggressive() {
+    cleanup_all
+    cleanup_docker_all
+    cleanup_orphans
+}
+
+###############################################################################
+# Registry
+###############################################################################
+
+declare -A COMMANDS=(
+    [docker]=cleanup_docker
+    [docker - all]=cleanup_docker_all
+    [uv]=cleanup_uv
+    [pacman]=cleanup_pacman
+    [yay]=cleanup_yay
+    [python]=cleanup_python
+    [pip]=cleanup_pip
+    [journal]=cleanup_journal
+    [cache]=cleanup_user_cache
+    [orphans]=cleanup_orphans
+    [all]=cleanup_all
+    [aggressive]=cleanup_aggressive
+)
+
+usage() {
+    cat <<EOF
+Usage:
+    cleanup <target>...
+
+Targets:
+    docker
+    docker-all
+    uv
+    pacman
+    yay
+    python
+    pip
+    journal
+    cache
+    orphans
+
+Composite:
+    all
+    aggressive
+
+Examples:
+    cleanup docker uv
+    cleanup yay pacman
+    cleanup all
+    cleanup aggressive
+    cleanup list
+EOF
+}
+
+list_targets() {
+    printf "%s\n" "${!COMMANDS[@]}" | sort
+}
+
+###############################################################################
+# Main
+###############################################################################
+
+[[ $# -eq 0 ]] && {
+    usage
+    exit 1
+}
+
+case "$1" in
+help | -h | --help)
+    usage
+    exit 0
+    ;;
+list)
+    list_targets
+    exit 0
+    ;;
+esac
+
+for target in "$@"; do
+    if [[ -v COMMANDS[$target] ]]; then
+        "${COMMANDS[$target]}"
+    else
+        echo "Unknown target: $target"
+        echo
+        usage
+        exit 1
+    fi
+done
+
+echo
+echo "Done."

@@ -65,4 +65,5 @@ source ($nu.default-config-dir | path join "completions" "uv-completions.nu")
 source ($nu.default-config-dir | path join "completions" "git-completions.nu")
 source ($nu.default-config-dir | path join "completions" "nmcli.nu")
 source ($nu.default-config-dir | path join "completions" "tmpmail.nu")
+
 source ($nu.home-dir | path join ".zoxide.nu")

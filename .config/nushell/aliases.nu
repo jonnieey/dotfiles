@@ -34,6 +34,16 @@ def vwhich [cmd: string] {
         ^$editor $path
     }
 }
+def vim [...args: string] {
+    let files = ($args | where {|arg| $arg !~ "^-" })
+
+    if ($files | length) == 1 and ($files | first | str ends-with ".md") {
+        ^edamame ...$args
+    } else {
+        ^/usr/bin/nvim ...$args
+    }
+}
+
 # anit() {
 #   command anit "$@" | sed 's/\(.*\)-\(.*\)/\1\t\2/' | column -t -s $'\t' -o - | colorize -c cyan
 # }

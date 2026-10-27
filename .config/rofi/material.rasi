@@ -108,7 +108,7 @@ element {
 }
 element-text, element-icon {
 	background-color : inherit;
-	text-color	 : inherit;
+	text-color : inherit;
 	foreground-color : inherit;
 }
 
@@ -120,9 +120,9 @@ element selected {
 	background-color: @base0D;
 }
 
-element alternate {
-	/*background-color: @base03;*/
-}
+// element alternate {
+// 	background-color: @base03;
+// }
 
 element normal normal, element selected normal, element alternate normal {
 	text-color: @base07;
