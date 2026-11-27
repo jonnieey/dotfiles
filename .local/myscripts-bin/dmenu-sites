@@ -29,7 +29,7 @@ mydmenu() {
 	rofi -dmenu -nb '#282c34' -nf '#abb2bf' -sb '#61afef' -sf '#282c34' -Y 350 -W 700 -X 300 -i -l 7 -g 2 -columns 2 -p "$1"
 }
 
-sites=("Duck" "Aur" "Chatbots" "Github" "Gmail" "Shopping" "Suno" "Temi" "Temp-mail" "Youtube")
+sites=("Duck" "Aur" "Chatbots" "Github" "Gmail" "Shopping" "Suno" "Temi" "Temp-mail" "Youtube" "history")
 
 site=$(printf '%s\n' "${sites[@]}" | mydmenu "Sites")
 

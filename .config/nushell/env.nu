@@ -19,3 +19,6 @@
 
 $env.BROWSER = "qutebrowser"
 $env.CLIFM_SHELL = "zsh"
+$env.LANG = "en_US.UTF-8"
+$env.TS_BASH_COMPACT = 1
+$env.TS_BASH_REWRITE = 1

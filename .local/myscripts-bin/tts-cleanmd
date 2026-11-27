@@ -1,0 +1,174 @@
+#!/usr/bin/env python
+"""
+Convert Markdown into speech-friendly plain text.
+
+Usage:
+    mdclean article.md
+    mdclean article.md | ksay -v af_heart
+    cat article.md | mdclean | ksay
+"""
+
+import argparse
+import html
+import re
+import sys
+
+_STAR = "\ue000"
+
+
+def strip_markdown(text: str, strip_urls: bool = True) -> str:
+
+    # Normalize line endings.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    # Remove YAML frontmatter.
+    text = re.sub(
+        r"\A---\s*\n.*?\n---\s*\n",
+        "",
+        text,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    # Remove fenced code blocks.
+    text = re.sub(
+        r"^[ \t]*(`{3,}|~{3,}).*?\n.*?^[ \t]*\1[ \t]*$",
+        "",
+        text,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+
+    # Preserve heading text and introduce a natural pause.
+    text = re.sub(
+        r"^#{1,6}[ \t]+(.+?)\s*#*[ \t]*$",
+        lambda m: m.group(1).strip() + ".\n\n",
+        text,
+        flags=re.MULTILINE,
+    )
+
+    # Setext headings.
+    text = re.sub(
+        r"^(.+)\n[ \t]*(={2,}|-{2,})[ \t]*$",
+        lambda m: m.group(1).strip() + ".\n\n",
+        text,
+        flags=re.MULTILINE,
+    )
+
+    # Remove images and links, retaining their labels.
+    if strip_urls:
+        text = re.sub(
+            r"!?\[([^\]]*)\]\([^)]*\)",
+            r"\1",
+            text,
+        )
+
+    # Inline code: retain its contents.
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+
+    # Remove strikethrough and its contents.
+    text = re.sub(
+        r"[ \t]?~~(?=\S).+?(?<=\S)~~",
+        "",
+        text,
+    )
+
+    # Remove horizontal rules.
+    text = re.sub(
+        r"^[ \t]*([-*_])(?:[ \t]*\1){2,}[ \t]*$\n?",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
+
+    # Remove list bullets.
+    text = re.sub(
+        r"^[ \t]*[-+*][ \t]+(?=\S)",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
+
+    # Protect literal asterisks.
+    text = re.sub(
+        r"\\\*|(?<=\d)\*+(?=\d)",
+        lambda m: _STAR * m.group(0).count("*"),
+        text,
+    )
+
+    # Remove emphasis markers.
+    for pattern in (
+        r"\*{3}(.+?)\*{3}",
+        r"_{3}(.+?)_{3}",
+        r"\*{2}(.+?)\*{2}",
+        r"_{2}(.+?)_{2}",
+        r"\*(?=\S)(.+?)(?<=\S)\*",
+        r"\b_(.+?)_\b",
+    ):
+        text = re.sub(pattern, r"\1", text)
+
+    # Restore literal asterisks.
+    text = text.replace(_STAR, "*")
+
+    # Remove blockquote markers.
+    text = re.sub(
+        r"^[ \t]*>[ \t]?",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
+
+    # Remove remaining HTML tags.
+    text = re.sub(r"<[^>]+>", "", text)
+
+    # Decode HTML entities.
+    text = html.unescape(text)
+
+    # Normalize whitespace while preserving paragraph breaks.
+    paragraphs = re.split(r"\n\s*\n", text)
+
+    paragraphs = [
+        re.sub(r"[ \t]*\n[ \t]*", " ", p).strip()
+        for p in paragraphs
+    ]
+
+    paragraphs = [p for p in paragraphs if p]
+
+    return "\n\n".join(paragraphs)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Prepare Markdown for text-to-speech."
+    )
+
+    parser.add_argument(
+        "file",
+        nargs="?",
+        default="-",
+        help="Markdown file, or - for stdin",
+    )
+
+    parser.add_argument(
+        "--keep-urls",
+        action="store_true",
+        help="Preserve Markdown link URLs",
+    )
+
+    args = parser.parse_args()
+
+    if args.file == "-":
+        source = sys.stdin.read()
+    else:
+        with open(args.file, encoding="utf-8") as f:
+            source = f.read()
+
+    result = strip_markdown(
+        source,
+        strip_urls=not args.keep_urls,
+    )
+
+    print(result)
+
+
+if __name__ == "__main__":
+    main()

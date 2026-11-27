@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage:
+  tts-md-read FILE [KSAY_OPTIONS...]
+
+Examples:
+  tts-md-read article.md
+  tts-md-read article.md -v bm_george
+  tts-md-read article.md -o article.mp3
+  KSAY_VOICE=bm_george tts-md-read article.md
+  cat article.md | tts-md-read -
+
+By default, ksay runs with --stream.
+Providing -o or --output switches to file output.
+EOF
+}
+
+if [[ $# -eq 0 || "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
+file=$1
+shift
+
+# Check dependencies.
+for cmd in tts-cleanmd ksay; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "Error: $cmd is not installed or not in PATH." >&2
+        exit 127
+    fi
+done
+
+# Check input.
+if [[ "$file" != "-" && ! -r "$file" ]]; then
+    echo "Error: Cannot read file: $file" >&2
+    exit 1
+fi
+
+# Default voice.
+voice_args=(-v "${KSAY_VOICE:-af_heart}")
+
+# Respect an explicitly supplied voice.
+for arg in "$@"; do
+    case "$arg" in
+    -v | --voice | --voice=*)
+        voice_args=()
+        break
+        ;;
+    esac
+done
+
+# Stream by default. Explicit file output takes precedence.
+ksay_mode_args=(--stream)
+
+for arg in "$@"; do
+    case "$arg" in
+    -o | --output | --output=*)
+        ksay_mode_args=()
+        break
+        ;;
+    esac
+done
+
+# Clean Markdown and pipe it into ksay.
+if [[ "$file" == "-" ]]; then
+    tts-cleanmd | ksay "${voice_args[@]}" "${ksay_mode_args[@]}" "$@"
+else
+    tts-cleanmd "$file" | ksay "${voice_args[@]}" "${ksay_mode_args[@]}" "$@"
+fi

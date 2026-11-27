@@ -1,36 +1,42 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasPickering/slumber/refs/tags/v4.0.1/schemas/config.json
-# This config has been prepopulated with default values. For documentation, see:
-# https://slumber.lucaspickering.me/api/configuration/index.html
+editor: nvim
+ignore_certificate_hosts: []
+large_body_size: 1000000
+follow_redirects: true
 commands:
   shell:
   - /bin/sh
   - -c
   default_query: {}
-editor: nvim
-pager: {}
-ignore_certificate_hosts: []
-large_body_size: 1000000
-follow_redirects: true
-preview_templates: true
+mime_overrides: {}
+pager: nvim -
+preview_templates: false
 input_bindings:
   quit:
   - q
   force_quit:
   - ctrl c
+  scroll_up:
+  - shift up
+  - shift k
+  scroll_down:
+  - shift down
+  - shift j
   scroll_left:
+  - shift left
   - shift h
   scroll_right:
+  - shift right
   - shift l
   open_actions:
   - x
-  open_help:
+  help:
   - '?'
   fullscreen:
   - f
   reload_collection:
   - f5
   history:
-  - T
+  - ctrl h
   search:
   - /
   export:
@@ -40,12 +46,16 @@ input_bindings:
   next_pane:
   - tab
   up:
+  - up
   - k
   down:
+  - down
   - j
   left:
+  - left
   - h
   right:
+  - right
   - l
   page_up:
   - pageup
@@ -69,20 +79,43 @@ input_bindings:
   - z
   view:
   - v
+  command_history:
+  - ctrl r
   select_collection:
   - f3
-  select_profile_list:
+  toggle_sidebar:
+  - s
+  profile_list:
   - p
-  select_recipe_list:
-  - l
-  select_recipe:
-  - c
-  select_response:
+  recipe_list:
   - r
+  top_pane:
+  - '1'
+  bottom_pane:
+  - '2'
+  resize_back:
+  - '['
+  resize_forward:
+  - ']'
 theme:
   primary_color: Blue
   primary_text_color: White
   secondary_color: Yellow
   success_color: Green
   error_color: Red
+  text_color: Reset
+  background_color: Reset
+  border_color: White
+  disabled_color: DarkGray
+  hint_text_color: DarkGray
+  text_box_background_color: DarkGray
+  alternate_row_background_color: DarkGray
+  alternate_row_text_color: Reset
+  syntax:
+    comment_color: Gray
+    builtin_color: Blue
+    escape_color: Green
+    number_color: Cyan
+    string_color: LightGreen
+    special_color: Green
 persist: true

@@ -7,12 +7,15 @@ x-scheme-handler/unknown=qutebrowser.desktop
 x-scheme-handler/mailto=aerc.desktop
 x-scheme-handler/tonsite=org.telegram.desktop.desktop
 video/mp4=mpv.desktop
+audio/x-flac=mpv.desktop
+audio/mpeg=mpv.desktop
 image/jpeg=nsxiv.desktop
 image/png=nsxiv.desktop
 application/pdf=org.pwmt.zathura.desktop
 x-scheme-handler/figma=figma-linux.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 application/xhtml+xml=org.qutebrowser.qutebrowser.desktop
+x-scheme-handler/opentrader=opentrader-handler.desktop
 
 [Added Associations]
 x-scheme-handler/tonsite=org.telegram.desktop.desktop;

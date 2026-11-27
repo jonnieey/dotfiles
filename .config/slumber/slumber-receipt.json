@@ -1,0 +1,1 @@
+{"binaries":["slumber"],"binary_aliases":{},"cdylibs":[],"cstaticlibs":[],"install_layout":"cargo-home","install_prefix":"/home/sato/.cargo","modify_path":true,"provider":{"source":"cargo-dist","version":"0.30.2"},"source":{"app_name":"slumber","name":"slumber","owner":"LucasPickering","release_type":"github"},"version":"5.3.0"}

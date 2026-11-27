@@ -34,13 +34,22 @@ def vwhich [cmd: string] {
         ^$editor $path
     }
 }
+
 def vim [...args: string] {
-    let files = ($args | where {|arg| $arg !~ "^-" })
+    let args = ($args | each {|arg|
+        if ($arg starts-with "~") {
+            $arg | path expand
+        } else {
+            $arg
+        }
+    })
+
+    let files = ($args | where {|arg| not ($arg starts-with "-") })
 
     if ($files | length) == 1 and ($files | first | str ends-with ".md") {
         ^edamame ...$args
     } else {
-        ^/usr/bin/nvim ...$args
+        ^nvim ...$args
     }
 }
 
