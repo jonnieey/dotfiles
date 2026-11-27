@@ -1,0 +1,19 @@
+# Stenora theme, colours and layout.
+#
+# Unknown keys are preserved on rewrite.
+# Colours are the Tokyo Night palette from the reference interface (ui.rs):
+# background #1a1b26, border #3b4261, foreground #c0caf5, accent #bb9af7.
+
+[colours]
+accent = "#bb9af7"
+panel = "#3b4261"
+text_on_light = "#1a1b26"
+text_on_dark = "#c0caf5"
+
+[layout]
+show_status = true
+show_which_key = true
+show_log = true
+log_height = 8
+# Mouse support is additive and can be disabled so terminal selection works.
+mouse = true

@@ -1,0 +1,183 @@
+# edamame keybindings — Vim-first
+#
+# Vim mode is already enabled in config.toml ([modal] handler = "vim"), so the
+# motions, operators, text objects, visual modes, `/` `?` search and `:` ex
+# commands are handled by Vim itself. This file only tunes the app-level
+# commands around it.
+#
+# Design rules used here
+# ----------------------
+# 1. Plain keys belong to Vim. In Normal/Visual, edamame's Vim handler consumes
+#    them before the keymap; in Insert, a plain-key binding would steal typing.
+#    So every custom chord below uses Ctrl+… or Alt+…. Alt is the closest thing
+#    to a Vim leader that edamame can offer (there are no multi-key bindings).
+#
+# 2. One chord per action. keybindings.toml maps Action -> one chord; it cannot
+#    give one action several chords. Built-in defaults are ADDED to, not
+#    replaced, unless the same chord is reassigned to another action.
+#
+# 3. Vim's Ctrl-scroll keys are emulated with edamame's line/page actions:
+#       Ctrl-E / Ctrl-Y  = scroll one line down / up
+#       Ctrl-D / Ctrl-U  = scroll one page down / up
+#    edamame has no half-page action, so Ctrl-D/Ctrl-U are full pages.
+#
+# 4. Where Vim and edamame collide, Vim usually wins, and the displaced
+#    edamame command gets an Alt chord. The deliberate collisions are marked
+#    "displaces ..." below.
+#
+# 5. Keys that a Vim user expects but edamame cannot express are not invented:
+#    no Ctrl-W window commands, no dot-repeat, marks, named registers, macros,
+#    or block-visual. See docs/vim-mode.md for the implemented subset.
+
+# ── Vim scrolling / line movement ────────────────────────────────────────────
+# Ctrl-D displaces DeleteLine (Vim: dd), Ctrl-E displaces MoveLineEnd
+# (Vim: $ / Alt-$). Ctrl-Y and Ctrl-U were free.
+ScrollDown = "ctrl+e"
+ScrollUp = "ctrl+y"
+ScrollPageDown = "ctrl+d"
+ScrollPageUp = "ctrl+u"
+
+# Emulated 0 / $ fallbacks. Plain 0 and $ already work in Normal mode.
+MoveLineStart = "alt+0"
+MoveLineEnd = "alt+$"
+
+# Fallback for DeleteLine now that Ctrl-D scrolls; Vim's dd is still primary.
+DeleteLine = "alt+delete"
+
+# ── Vim jump list ────────────────────────────────────────────────────────────
+# Ctrl-O / Ctrl-I are Vim's jump-back / jump-forward chords.
+# Ctrl-I displaces ItalicizeSelection; Alt-I below keeps italic available.
+NavigateBack = "ctrl+o"
+NavigateForward = "ctrl+i"
+
+# ── Formatting ───────────────────────────────────────────────────────────────
+# Ctrl-B is intentionally left as BoldSelection rather than Vim's page-up;
+# use Ctrl-U for page-up. Alt-B is the reliable fallback on terminals where
+# Ctrl-B does not survive the legacy encoding.
+BoldSelection = "alt+b"
+ItalicizeSelection = "alt+i"
+InlineCodeSelection = "alt+c"
+StrikethroughSelection = "alt+x"
+HighlightSelection = "alt+m"
+
+# ── Insert / footnotes / lists ───────────────────────────────────────────────
+InsertLink = "alt+l"
+InsertImage = "alt+p"
+PasteImage = "alt+v"  # image preferred over text
+InsertFootnote = "alt+n"
+DeleteFootnote = "alt+d"
+RenumberFootnotes = "ctrl+alt+n"
+FixListNumbering = "ctrl+alt+l"
+InsertTable = "alt+t"  # Ctrl-Shift-T default remains when kitty works
+
+# ── File / export ────────────────────────────────────────────────────────────
+SaveAs = "alt+s"
+ExportHtml = "alt+e"
+OpenInExternalEditor = "alt+o"
+
+# ── View / app / overlays ────────────────────────────────────────────────────
+# Alt-R replaces the kitty-only Ctrl-` chord; the default is left in place.
+ToggleRawMode = "alt+r"
+ShowMarkdownCheatSheet = "alt+h"
+BrowseTips = "alt+?"
+GoToSection = "alt+g"  # Ctrl-G default remains
+OpenSettings = "alt+,"
+OpenKeybinds = "alt+."
+OpenConfigFolder = "alt+/"
+SwitchTheme = "alt+;"
+CreateCustomTheme = "alt+'"
+ShowAbout = "alt+a"
+CheckForUpdates = "alt+u"
+OpenWelcome = "alt+w"
+
+# ── Setting toggles (palette actions, given direct chords for completeness) ──
+ToggleBigH1 = "alt+1"
+ToggleLineNumbers = "alt+2"
+ToggleBlinkCursor = "alt+3"
+ToggleAutosave = "alt+4"
+ToggleVisualLineNav = "alt+5"
+ToggleVimMode = "alt+6"
+ToggleLimitWidth = "alt+7"
+ToggleDiffOnChange = "alt+8"
+ToggleTableButtons = "alt+9"
+
+# ── Tables: unconditional cell navigation ────────────────────────────────────
+# Tab / Shift-Tab / Enter already do this inside a table. These Alt chords are
+# the same actions available everywhere (they are no-ops outside a table), so
+# they are safe to hold down: Alt-J / Alt-K step rows, Alt-Y steps cells.
+TableNextCell = "alt+y"
+TableNextRow = "alt+j"
+TablePrevRow = "alt+k"
+
+# ── Tables: non-kitty alternatives ───────────────────────────────────────────
+# The defaults (Alt-Shift-Arrows / Alt-Shift-Backspace) still work when the
+# terminal supports the kitty keyboard protocol. These Ctrl-Alt chords are
+# fallbacks for terminals that cannot deliver Alt-Shift.
+TableInsertRowAbove = "ctrl+alt+up"
+TableInsertRowBelow = "ctrl+alt+down"
+TableInsertColumnLeft = "ctrl+alt+left"
+TableInsertColumnRight = "ctrl+alt+right"
+TableDeleteColumn = "ctrl+alt+backspace"
+
+# ── Defaults deliberately kept ───────────────────────────────────────────────
+# These are already Vim-compatible, or are the best chord edamame has:
+#
+#   Save                  Ctrl-S        (Vim :w)
+#   Quit                  Ctrl-Q        (Vim :q / :wq / :x)
+#   Undo / Redo           Ctrl-Z / Ctrl-R (Vim u / Ctrl-R)
+#   OpenSearch            Ctrl-F        (edamame search/replace; Vim / ? :s)
+#   GoToSection           Ctrl-G
+#   Command palette       Ctrl-P
+#   Copy / Cut / Paste    Ctrl-C / Ctrl-X / Ctrl-V  (system clipboard)
+#   Select all            Ctrl-A
+#   Selection             Shift-Arrows             (Vim v / V)
+#   Toggle checkbox       Ctrl-Space
+#   Follow link           Ctrl-Enter
+#   Nav history           Alt-Left / Alt-Right (outside tables; Ctrl-O/I above)
+#   Editing               Enter / Tab / Backspace / Delete
+#   Delete word           Ctrl-Backspace / Ctrl-Delete (Insert mode)
+#   Word left / right     Ctrl-Left / Ctrl-Right    (Vim b / w)
+#   Doc start / end       Ctrl-Home / Ctrl-End      (Vim gg / G)
+#   Line/page scrolling   arrows, PageUp/PageDown, Home/End
+#   Table row/col moves   Alt-Arrows
+#   Table insert break    Shift-Enter
+#   Table delete row      Alt-Backspace
+#   Table cell nav        Tab / Shift-Tab / Enter (inside a table only);
+#                         Alt-J / Alt-K / Alt-Y also work everywhere (no-ops
+#                         outside a table)
+#
+# Ctrl-B (Bold) and Ctrl-F (Search) are the two Vim scroll keys intentionally
+# NOT emulated: edamame's own commands are more useful there, and Ctrl-U /
+# Ctrl-D already cover page scrolling.
+
+# ── Fixed keys and hard exceptions ───────────────────────────────────────────
+# These cannot be changed by keybindings.toml:
+#
+#   Search & replace: Tab / Shift-Tab, r, a, Esc
+#   Diff review:      Tab / Shift-Tab, y, n, Y, N, Backspace, Esc
+#
+# Vim mode itself owns every plain key in Normal/Visual, including the keys that
+# would otherwise be natural bindings here: h j k l w b e 0 ^ $ gg G i a o O
+# v V d c y p u / ? : and so on. Binding a plain key here would either be
+# swallowed in Normal/Visual or break typing in Insert.
+#
+# Ctrl-Backspace / Ctrl-Delete are word-delete in Insert, but Vim turns them
+# into plain left/right motions in Normal/Visual (matching Vim). Use db / dw
+# there.
+#
+# Ctrl-I is the tricky one: on terminals without the kitty keyboard protocol it
+# is indistinguishable from Tab, so Ctrl-I (NavigateForward) may not arrive.
+# Ctrl-O and the command palette still work; use Alt-I for italic, not Ctrl-I.
+#
+# Ctrl-` (ToggleRawMode), Ctrl-Shift-T (InsertTable) and the Alt-Shift-* table
+# chords need the kitty keyboard protocol. Alt-R, Alt-T and the Ctrl-Alt table
+# chords above are the portable substitutes; every one is also in Ctrl-P.
+#
+# macOS note: Alt-B shadows the Option+Left word/table-move alias. Vim's b and
+# the real Alt-Left/Alt-Right arrows still work. On macOS, enable "Use Option
+# as Meta" in the terminal for any Alt-* chord to arrive at all.
+#
+# Not bound on purpose:
+#   Open           — a stub action in this release; it does nothing.
+#   EnterEditMode  — Vim i / a / o / O already do this.
+#   ExitToPreview  — Esc means Vim Normal mode while Vim mode is active.

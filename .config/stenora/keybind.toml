@@ -1,0 +1,53 @@
+# Stenora key sequences, pedal bindings and macro hotkeys.
+#
+# `preset` selects the built-in keymap. A `[keys]` entry overrides one binding
+# from that preset; `[pedal]` maps an evdev key name to the same action
+# vocabulary the keyboard uses. Unknown keys are preserved on rewrite.
+
+# "vim" (default) or "classic".
+preset = "vim"
+
+[keys]
+# Sequence = action. A sequence of more than one key is written with spaces
+# and quoted: "T e" = "timestamp-unclearends". An empty action unbinds a
+# normal-mode preset sequence. Numeric counts work before a motion: `3h` jumps
+# back three configured steps.
+space = "play-pause"
+s = "stop"
+h = "jump-back"
+l = "jump-forward"
+H = "long-jump-back"
+L = "long-jump-forward"
+t = "timestamp-standard"
+u = "timestamp-unclear"
+r = "reset-speed"
+"+" = "speed-up"
+"-" = "speed-down"
+"0" = "seek-start"
+"$" = "seek-end"
+
+# The vim preset also provides these prefixes, discoverable in the which-key
+# bar:
+#   T e / T 1 / T 2 / T 3 / T b / T c / T t / T o   timestamp kinds
+#   z s / z e / z i / z c                            loop start, end, instant, clear
+#   i / v / : / /                                    insert, visual, command, search
+
+[pedal]
+# evdev key name = action. The defaults mirror the reference's PEDAL_1,
+# PEDAL_2 and PEDAL_3 assignments (jump back, play/pause, jump forward).
+# The optional fourth pedal is configured by uncommenting BTN_3.
+BTN_0 = "jump-back"
+BTN_1 = "play-pause"
+BTN_2 = "jump-forward"
+# BTN_3 = "mute"
+
+# Modifier combinations use the same action vocabulary as the keyboard.
+# A single modifier with no entry is deactivated, as in the reference.
+# "alt+BTN_0" = "stop"
+# "ctrl+BTN_0" = "mute"
+# "shift+BTN_0" = "volume +5"
+# Combinations are allowed: "ctrl+shift+BTN_0" = "play"
+
+[macros]
+# Reference TRACK_KEY_MACRO_1..3: hotkeys that fire while monitoring.
+hotkeys = ["None", "None", "None"]

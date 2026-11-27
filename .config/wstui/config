@@ -1,0 +1,6 @@
+file_picker_command = st -e clifm --sel-file=%1
+auto_load_images = false
+auto_load_videos = false
+auto_load_documents = false
+auto_load_audio = false
+notify_broadcasts = false

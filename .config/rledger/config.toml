@@ -1,0 +1,33 @@
+# rledger configuration file
+# See: https://github.com/rustledger/rustledger/issues/493
+
+[default]
+# Default beancount file (uncomment and edit)
+file = "~/Documents/Finances/main.beancount"
+
+# Editor for interactive commands (defaults to $EDITOR)
+editor = "nvim"
+
+[output]
+# Output format: text, csv, json
+format = "text"
+
+# Enable colored output (set to false or use NO_COLOR env var to disable)
+color = true
+
+# Pager for long output
+# pager = "less -R"
+
+# [profiles.business]
+# file = "~/work/accounting/main.beancount"
+
+# [profiles.family]
+# file = "/shared/family-budget.beancount"
+
+# [commands.query]
+# output.format = "csv"
+
+# [aliases]
+# bal = "report balances"
+# is = "report income-statement"
+# bs = "report balance-sheet"

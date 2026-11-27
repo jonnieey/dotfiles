@@ -1,0 +1,119 @@
+# Stenora behaviour, paths and session defaults.
+#
+# The values below are the Footswitch3 8.6.0 in-code fallbacks (the values the
+# reference uses when a key is missing), not the stale packaged fs3.cfg.
+# Unknown keys are kept when this file is rewritten.
+
+[database]
+# Empty means the platform data directory's stenora.db.
+path = ""
+
+[general]
+# Reference NOTIFY: notification display time in milliseconds.
+notification_millis = 5000
+# Reference ENGINE: search engine used by the help browser.
+search_engine = "https://duckduckgo.com"
+
+[playback]
+# Reference JUMP_LENGTH, JUMP_LENGTH_L and PAUSE_JUMP, in seconds.
+jump_seconds = 2.0
+long_jump_seconds = 10.0
+pause_jump_seconds = 1.0
+# Reference VOLUME and VOLUME_ADJ.
+volume = 100
+volume_step = 20
+# Reference INSTANTLOOPLENGTH, INSTANTLOOPSPEED, INSTANTSPEED and
+# FASTFORWARDSPEED.
+instant_loop_seconds = 10.0
+instant_loop_speed = 1.0
+instant_speed = 0.75
+fast_forward_speed = 10.0
+# Reference PAUSEONLASTFRAME and STAYONTOP.
+pause_on_last_frame = false
+stay_on_top = true
+# Reference DEFAULT_OPEN_DIR, AUTOSAVEFORMAT and MAXRECENT.
+default_open_dir = ""
+autosave_format = ".odt"
+max_recent = 20
+rate_step = 0.10
+
+[timestamps]
+# Reference AUTOTIMESTAMP, TIMESTAMPPRECISION, TIMEDISPLAY and
+# EXTENDEDBOOKMARK.
+auto_interval_seconds = 60
+precision = 1
+time_display = "H"
+extended_bookmark = false
+
+[silence]
+# Reference TestSilence dialog defaults: minimum silence length and the
+# decibel modifier applied to the measured mean volume.
+min_duration_seconds = 5
+db_modifier = -3
+# Reference ReduceSilence dialog default, in seconds.
+reduce_max_seconds = 0.5
+
+[eq]
+# The 15-band equaliser replaces LADSPA mbeq with an mpv/ffmpeg filter chain.
+# `preset` names a shipped preset or one added in <data dir>/eq/*.toml (or a
+# legacy *.pre file). A missing preset falls back to "Default".
+preset = "Default"
+# Bands are off by default; the filters below toggle independently.
+enabled = false
+
+[eq.high_pass]
+# Reference Ghpf: low frequencies below the cutoff are removed.
+enabled = false
+cutoff_hz = 36.11
+stages = 1
+
+[eq.low_pass]
+# Reference Glpf: high frequencies above the cutoff are removed.
+enabled = false
+cutoff_hz = 8000.0
+stages = 1
+
+[eq.notch]
+# Reference Gnotch: a narrow band around the centre is removed, for hum.
+enabled = false
+center_hz = 3000.0
+bandwidth_hz = 295.83
+stages = 1
+
+[protocol]
+# Reference TCP_PORT and TCP_SERVER. The listener stays loopback-only.
+port = 5005
+server = "localhost"
+
+[pedal]
+# Reference HID_FILE_ID, HID_FILE_LOCK, FOOTPEDAL_VPID_LOCK and
+# FOOTPEDAL_VPID_VERSION. `/dev/input/eventx` means "no explicit device";
+# a known pedal is detected automatically. `vpid_lock` follows the pedal
+# when the kernel renumbers its event node; `lock_device` pins `device`.
+device = "/dev/input/eventx"
+lock_device = false
+vpid_lock = ""
+vpid_version = ""
+# Reference CLASSIC: "off", "hold-to-play" or "hold-to-pause".
+classic = "off"
+# Reference PEDALCODE1 through PEDALCODE4.
+key_1 = "BTN_0"
+key_2 = "BTN_1"
+key_3 = "BTN_2"
+key_4 = "BTN_3"
+
+[logging]
+# Reference DEBUG_LEVEL: 0 off, 1 log, 2 log without notifications.
+debug_level = 0
+
+[monitoring]
+# Reference SHORTCUTS, BACKGROUND_MONITOR and BACKGROUND_WAIT.
+enabled = false
+background = false
+background_wait = false
+# Reference TRACK_KEY_1..3.
+track_keys = ["None", "None", "None"]
+
+[libreoffice]
+# Reference TEMPLATES: additional directories searched for Writer templates.
+templates = []
