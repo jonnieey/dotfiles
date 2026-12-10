@@ -1,11 +1,11 @@
 [topbar]
 name = "LEMONBAR"
-blocks = "volume mpd claude | kegelpy | cpu mem root home pomopy"
+blocks = "volume mpd | kegelpy | cpu mem root home pomopy"
 height = 16
 areas = 16
 width = 1366
 line-width = 2
-font = "Iosevka Term:style=Semibold:size=11"
+font = "Inconsolata Nerd Font Mono:style=Bold:size=11"
 background = "#000000"
 foreground = "#ffffff"
 line-color = "#555555"
@@ -13,12 +13,12 @@ bottom=false
 
 [toprightbar]
 name = "LEMONBAR"
-blocks = "volume mpd claude | kegelpy | cpu mem root home pomopy"
+blocks = "volume mpd | kegelpy | cpu mem root home pomopy"
 height = 16
 areas = 16
 width = 1440
 line-width = 2
-font = "Iosevka Term:style=Semibold:size=11"
+font = "Inconsolata Nerd Font Mono:style=Bold:size=11"
 background = "#000000"
 foreground = "#ffffff"
 line-color = "#555555"
@@ -37,7 +37,6 @@ underline = false
 [mpd]
 command = "playerctl -F metadata --format '{{artist}} - {{title}}'"
 mouse-right = "playerctl play-pause"
-mouse-left = 'st -g 100x20+0+0 -e ncmpcpp'
 interval= 1
 
 [kegelpy]

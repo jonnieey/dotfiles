@@ -6,92 +6,142 @@
 # super + Return
 	# st
 
-# program launcher
+# Program launcher (dmenu, bottom, lifted above the 16px bottom bar)
 super + d
-    dmenu_run -i -b
+    dmenu_run -i -b -Y 16
 
-# make sxhkd reload its configuration files:
+# Toggle scratchpad terminal (kitty, WM instance/class "spterm")
+super + grave
+	dwmc togglescratch 0
+
+# Reload sxhkd configuration
 super + Escape
 	pkill -USR1 -x sxhkd
 
-# dwm
+# Focus previous/next window in the stack
 super + {o,i}
 	dwmc focusstack {-,+}1
 
+# Move focused window down/up in the stack
+super + shift + {o,i}
+	dwmc movestack {-,+}1
+
+# Promote focused window to master (zoom)
+super + shift + Return
+	dwmc zoom
+
+# Focus window in direction (left, right, up, down)
 super + {h,l,k,j}
 	dwmc focusdir {0,1,2,3}
 
+# Move/place focused window in direction (left, right, up, down)
 super + shift + {h,l,k,j}
 	dwmc placedir {0,1,2,3}
 
+# Focus previous/next monitor
 super + {comma,period}
 	dwmc focusmon {-,+}
 
+# Send focused window to previous/next monitor
 super + shift + {comma,period}
 	dwmc tagmon {-,+}
 
+# Decrease/increase master area size (mfact)
 super + alt + {h,l}
 	dwmc setmfact {-,+}0.05
 
+# Decrease/increase focused window size factor (cfact)
 super + alt + {k,j}
 	dwmc setcfact {-,+}0.5
 	
+# Move window to a predefined screen position (numpad keys 1-9)
 super + KP_{Home,Up,Prior,Left,Begin,Right,End,Down,Next}
 	dwmc moveplace {0-8}
 
+# Cycle window placement position (previous/next) for keyboards without numpad
+super + {Prior,Next}
+	bash -c 'f=/tmp/dwm_moveplace_idx; i=$(cat "$f" 2>/dev/null || echo 4); i=$(( (i {+8,+1}) % 9 )); echo "$i" > "$f"; exec dwmc moveplace "$i"'
+
+# Move floating window by 25px (down, up, right, left)
 super + ctrl + {j,k,l,h}
 	dwm-msg --ignore-reply run_command moveresize {'0x 25y 0w 0h','0x -25y 0w 0h','25x 0y 0w 0h','-25x 0y 0w 0h'}
 
+# Resize window by 25px (grow height, shrink height, grow width, shrink width)
 super +  ctrl + alt + {j,k,l,h}
 	dwm-msg --ignore-reply run_command moveresize {'0x 0y 0w 25h','0x 0y 0w -25h','0x 0y 25w 0h','0x 0y -25w 0h'}
 
+# Toggle the panel
 super + b
-	dwmc togglebar
+	panel -t
 
+# Toggle floating mode for focused window
 super + shift + p
 	dwmc togglefloating
 
+# Close focused window
 super + w
 	dwmc killclient
 
+# Quit dwm / restart dwm
 super + shift + {q,r} 
 	dwmc quit {0,1}
 
+# Switch to previously viewed tag
 super + Tab
 	dwmc view
 
+# Set layout: tiled / floating / monocle
 super + {t,f,m}
 	dwmc setlayoutex {0,1,2}
 
+# View/tag controls for tags 1-9:
+#   super + {1-9}             -> view tag
+#   super + ctrl + {1-9}      -> toggle view of tag
+#   super + shift + {1-9}     -> move focused window to tag
+#   super + ctrl+shift + {1-9}-> toggle focused window on tag
 super + {_,ctrl +}{_,shift +} {1-9}
 	dwmc {_,toggle}{viewex,tagex} {0-8}
 
+# View all tags
 super + 0
 	dwmc viewall
 
+# Decrease/increase gaps
 super + alt + {minus,plus}
 	dwmc incrgaps {-,+}3
 
+# Cycle layout backward/forward
 super + {shift+space,space}
 	dwmc cyclelayout {-1,+1}
 
+# App launch chord (super + ; then key):
+#   e -> email client (aerc)
+#   g -> open site picker (dmenu-sites)
+#   w -> web browser (w3m)
+#   v -> file manager (clifm)
+#   m -> USB/disk menu (udisks-dmenu)
+#   z -> Telegram client (nchat)
+#   x -> WhatsApp TUI (wstui)
+#   c -> Google Chat
 super + semicolon; {e,g,w,v,m,z,x,n,c}
-	{kitty --title aerc aerc,/home/sato/.dotfiles/.local/myscripts-bin/dmenu-sites,kitty w3m -B,SHELL=/bin/zsh kitty --title clifm clifm,/home/sato/.dotfiles/.local/myscripts-bin/udisks-dmenu,kitty --title 'nchat' nchat -d "/home/sato/.local/share/nchat/telegram",kitty --title 'nchat' /home/sato/.cargo/bin/wstui,kitty bash -c ncmpcpp,google-chat-linux}
+	{kitty --title aerc aerc,/home/sato/.dotfiles/.local/myscripts-bin/dmenu-sites,kitty w3m -B,SHELL=/bin/zsh kitty --title clifm clifm,/home/sato/.dotfiles/.local/myscripts-bin/udisks-dmenu,kitty --title 'nchat' nchat -d "/home/sato/.local/share/nchat/telegram",kitty --title 'nchat' /home/sato/.cargo/bin/wstui,google-chat-linux}
 
+# System monitor (bottom)
 ctrl + shift + Escape
   kitty btm --network_use_bytes --regex
 
+# Power menu chord (XF86PowerOff then key): lock / poweroff / suspend / reboot
 XF86PowerOff ; {l,p,s,r}
   {/usr/bin/slock, /usr/bin/systemctl poweroff, /usr/bin/systemctl suspend, /usr/bin/systemctl reboot}
 
+# Decrease screen brightness
 XF86MonBrightnessDown
   xbacklight -dec 5
 
+# Increase screen brightness
 XF86MonBrightnessUp
   xbacklight -inc 5
 
-Print
-  /home/sato/.dotfiles/.local/myscripts-bin/takescreenshot -w
-
-shift + Print
-  /home/sato/.dotfiles/.local/myscripts-bin/takescreenshot -p
+# Take screenshot: full screen / selection (pick) / focused window
+{ctrl + Print,shift + Print,Print}
+  /home/sato/.dotfiles/.local/myscripts-bin/takescreenshot {-f,-p,-w}

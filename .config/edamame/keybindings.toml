@@ -71,6 +71,7 @@ FixListNumbering = "ctrl+alt+l"
 InsertTable = "alt+t"  # Ctrl-Shift-T default remains when kitty works
 
 # ── File / export ────────────────────────────────────────────────────────────
+Open = "ctrl+alt+o"
 SaveAs = "alt+s"
 ExportHtml = "alt+e"
 OpenInExternalEditor = "alt+o"
@@ -178,6 +179,5 @@ TableDeleteColumn = "ctrl+alt+backspace"
 # as Meta" in the terminal for any Alt-* chord to arrive at all.
 #
 # Not bound on purpose:
-#   Open           — a stub action in this release; it does nothing.
 #   EnterEditMode  — Vim i / a / o / O already do this.
 #   ExitToPreview  — Esc means Vim Normal mode while Vim mode is active.

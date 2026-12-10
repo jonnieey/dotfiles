@@ -1,91 +1,93 @@
 #!/bin/bash
+
+usage() {
+    cat <<'EOF'
+usage: sb-modules <command> [args]
+
+Commands:
+  -b                  Battery level(s)
+  -B [opts]           Network bandwidth (streaming)
+                      -i <iface>  Interface (default: route default)
+                      -t <sec>    Sample interval (default: 1)
+                      -u <unit>   Kb|KB|Mb|MB|Gb|GB|Tb|TB (default: Kb)
+                      -p <awk>    Custom awk printf command
+                      -l          List interfaces
+  -d <fmt> <pattern>  Disk free for df row matching pattern
+  -t [fmt]            Thermal zone temperature (default: '${c}°C')
+  -m                  Memory usage percent
+  -c                  CPU usage percent (1s sample)
+  -s                  Default Wi-Fi SSID
+  -l                  Claude session limits
+  -h                  Show this help
+EOF
+}
+
 battery() {
-    {
-        BATTERY_LEVEL=$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null)
-        BATTERY2_LEVEL=$(cat /sys/class/power_supply/BAT1/capacity 2>/dev/null)
-        BATTERY_STATUS=$(cat /sys/class/power_supply/BAT0/status 2>/dev/null)
-        BATTERY2_STATUS=$(cat /sys/class/power_supply/BAT1/status 2>/dev/null)
-    }
+    local battery_level battery2_level battery_status battery2_status
+    local bat_charging_icon="" bat2_charging_icon=""
 
-    # Initialize charging icons to empty strings.
-    BAT_CHARGING_ICON=""
-    BAT2_CHARGING_ICON=""
+    battery_level=$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || true)
+    battery2_level=$(cat /sys/class/power_supply/BAT1/capacity 2>/dev/null || true)
+    battery_status=$(cat /sys/class/power_supply/BAT0/status 2>/dev/null || true)
+    battery2_status=$(cat /sys/class/power_supply/BAT1/status 2>/dev/null || true)
 
-    # Use simpler `if` statements with direct assignment.
-    if [ "$BATTERY2_STATUS" == "Charging" ]; then
-        BAT2_CHARGING_ICON='⚡︎'
-    fi
-    if [ "$BATTERY_STATUS" == "Charging" ]; then
-        BAT_CHARGING_ICON='⚡︎'
-    fi
+    [ "$battery_status" = "Charging" ] && bat_charging_icon='⚡︎'
+    [ "$battery2_status" = "Charging" ] && bat2_charging_icon='⚡︎'
 
-    if [ -n "$BATTERY_LEVEL" ] && [ -n "$BATTERY2_LEVEL" ]; then
-        echo "$BAT_CHARGING_ICON$BATTERY_LEVEL% $BAT2_CHARGING_ICON$BATTERY2_LEVEL%"
-    elif [ -n "$BATTERY_LEVEL" ]; then
-        echo "$BAT_CHARGING_ICON$BATTERY_LEVEL%"
-    elif [ -n "$BATTERY2_LEVEL" ]; then
-        echo "$BAT2_CHARGING_ICON$BATTERY2_LEVEL%"
+    if [ -n "$battery_level" ] && [ -n "$battery2_level" ]; then
+        echo "${bat_charging_icon}${battery_level}% ${bat2_charging_icon}${battery2_level}%"
+    elif [ -n "$battery_level" ]; then
+        echo "${bat_charging_icon}${battery_level}%"
+    elif [ -n "$battery2_level" ]; then
+        echo "${bat2_charging_icon}${battery2_level}%"
     else
         echo "No battery info"
     fi
-    usage() {
-        echo "usage: $0 [-b]"
-        echo "  -b: show battery level"
-        return 1
-    }
 }
 
 bandwidth() {
-    unit="Kb"
-    dt=1
-    printf_command="printf \"↓%.0f ↑%.0f %s\\n\", rx, wx, unit;"
+    local unit="Kb"
+    local dt=1
+    local iface=""
+    local printf_command='printf "↓%.0f ↑%.0f %s\n", rx, wx, unit;'
+    local bytes_per_unit scalar init_line init_received init_sent opt
 
-    function default_interface {
+    default_interface() {
         ip route | awk '/^default via/ {print $5; exit}'
     }
 
-    function check_proc_net_dev {
+    check_proc_net_dev() {
         if [ ! -f "/proc/net/dev" ]; then
-            echo "/proc/net/dev not found"
-            exit 1
+            echo "/proc/net/dev not found" >&2
+            return 1
         fi
     }
 
-    function list_interfaces {
-        check_proc_net_dev
+    list_interfaces() {
+        check_proc_net_dev || return 1
         echo "Interfaces in /proc/net/dev:"
-        grep -o "^[^:]\\+:" /proc/net/dev | tr -d " :"
+        grep -o '^[^:]\+:' /proc/net/dev | tr -d ' :'
     }
 
-    while getopts i:t:u:p:lh opt; do
+    OPTIND=1
+    while getopts ":i:t:u:p:lh" opt; do
         case "$opt" in
         i) iface="$OPTARG" ;;
         t) dt="$OPTARG" ;;
         u) unit="$OPTARG" ;;
         p) printf_command="$OPTARG" ;;
-        l) list_interfaces && exit 0 ;;
-        h | *) printf \
-            "Usage: bandwidth3 [-i interface] [-t time] [-u unit] [-p printf_command] [-l] [-h]
-    Options:
-    -i\tNetwork interface to measure. Default determined using \`ip route\`.
-    -t\tTime interval in seconds between measurements. Default: 3
-    -u\tUnits to measure bytes in. Default: Mb
-    \tAllowed units: Kb, KB, Mb, MB, Gb, GB, Tb, TB
-    \tUnits may have optional it/its/yte/ytes on the end, e.g. Mbits, KByte
-    -p\tAwk command to be called after a measurement is made. 
-    \tDefault: printf \"<span font='FontAwesome'>  </span>%%-5.1f/%%5.1f %%s/s\\\\n\", rx, wx, unit;
-    \tExposed variables: rx, wx, tx, unit, iface
-    -l\tList available interfaces in /proc/net/dev
-    -h\tShow this help text
-    " && exit 0 ;;
+        l) list_interfaces; return $? ;;
+        h) usage; return 0 ;;
+        :) echo "Option -$OPTARG requires an argument" >&2; return 1 ;;
+        \?) echo "Unknown option: -$OPTARG" >&2; return 1 ;;
         esac
     done
 
-    check_proc_net_dev
+    check_proc_net_dev || return 1
 
     iface="${iface:-$(default_interface)}"
     while [ -z "$iface" ]; do
-        echo No default interface
+        echo "No default interface" >&2
         sleep "$dt"
         iface=$(default_interface)
     done
@@ -99,14 +101,19 @@ bandwidth() {
     GB | GByte | GBytes) bytes_per_unit=$((1024 * 1024 * 1024)) ;;
     Tb | Tbit | Tbits) bytes_per_unit=$((1024 * 1024 * 1024 * 1024 / 8)) ;;
     TB | TByte | TBytes) bytes_per_unit=$((1024 * 1024 * 1024 * 1024)) ;;
-    *) echo Bad unit "$unit" && exit 1 ;;
+    *) echo "Bad unit: $unit" >&2; return 1 ;;
     esac
 
     scalar=$((bytes_per_unit * dt))
-    init_line=$(grep "^[ ]*$iface:" /proc/net/dev)
+    if [ "$scalar" -le 0 ]; then
+        echo "Invalid interval/unit combination" >&2
+        return 1
+    fi
+
+    init_line=$(grep "^[ ]*${iface}:" /proc/net/dev)
     if [ -z "$init_line" ]; then
-        echo Interface not found in /proc/net/dev: "$iface"
-        exit 1
+        echo "Interface not found in /proc/net/dev: $iface" >&2
+        return 1
     fi
 
     init_received=$(awk '{print $2}' <<<"$init_line")
@@ -116,128 +123,143 @@ bandwidth() {
         cat /proc/net/dev
         sleep "$dt"
     done) |
-        stdbuf -oL grep "^[ ]*$iface:" |
-        awk -v scalar="$scalar" -v unit="$unit" -v iface="$iface" '
-    BEGIN{old_received='"$init_received"';old_sent='"$init_sent"'}
+        stdbuf -oL grep "^[ ]*${iface}:" |
+        awk -v scalar="$scalar" -v unit="$unit" -v iface="$iface" \
+            -v old_received="$init_received" -v old_sent="$init_sent" '
     {
-        received=$2
-        sent=$10
-        rx=(received-old_received)/scalar;
-        wx=(sent-old_sent)/scalar;
-        tx=rx+wr;
-        old_received=received;
-        old_sent=sent;
-        if(rx >= 0 && wx >= 0){
-            '"$printf_command"';
-            fflush(stdout);
+        received = $2
+        sent = $10
+        rx = (received - old_received) / scalar
+        wx = (sent - old_sent) / scalar
+        old_received = received
+        old_sent = sent
+        if (rx >= 0 && wx >= 0) {
+            '"$printf_command"'
+            fflush(stdout)
         }
     }
     '
 }
+
 default_ssid() {
-    echo "$(iwgetid -r)"
+    iwgetid -r 2>/dev/null || true
 }
 
 temperature() {
-    [ -z "$1" ] && set -- '${c}°C'
+    local default_fmt='${c}°C'
+    local fmt="${1:-$default_fmt}"
+    local c="" path
 
-    c=
-    path=/sys/class/thermal/thermal_zone0/temp
-    if [ -f $path ]; then
-        read -r c <$path
-    else
-        echo "could not get temperature" >&2
-        exit 1
+    for path in /sys/class/thermal/thermal_zone0/temp /sys/class/thermal/thermal_zone1/temp; do
+        if [ -r "$path" ]; then
+            read -r c <"$path"
+            break
+        fi
+    done
+
+    if [ -z "$c" ]; then
+        echo "N/A"
+        return 0
     fi
 
-    c="${c%???}"
-
-    eval echo "$1"
+    c=$((c / 1000))
+    local pat='${c}'
+    printf '%s\n' "${fmt//"$pat"/$c}"
 }
 
-function disk_usage() {
-    : "${FU_SCALE=0}"
-    [ -z "$1" ] && set -- '${gb_free}G' '/$'
+disk_usage() {
+    local default_fmt='${gb_free}G'
+    local fmt="${1:-$default_fmt}"
+    local pattern="${2:-/$}"
+    local fs kb_total kb_used kb_free pct mnt gb_free
 
-    df | awk -v pattern="$2" '$0 ~ pattern {print}' |
-        while read -r fs kb_total kb_used kb_free _ mnt; do
-            # Use shell arithmetic to avoid calling 'dc' multiple times
-            # b_free=$((kb_free * 1024))
-            # b_used=$((kb_used * 1024))
-            # b_total=$((kb_total * 1024))
-
-            mb_free=$((kb_free / 1024))
-            # mb_used=$((kb_used / 1024))
-            # mb_total=$((kb_total / 1024))
-
-            gb_free=$((mb_free / 1024))
-            # gb_used=$((mb_used / 1024))
-            # gb_total=$((mb_total / 1024))
-
-            echo "${1/\$\{gb_free\}/$gb_free}"
-        done
+    local pat='${gb_free}'
+    while read -r fs kb_total kb_used kb_free pct mnt; do
+        gb_free=$((kb_free / 1024 / 1024))
+        printf '%s\n' "${fmt//"$pat"/$gb_free}"
+    done < <(df -Pk | awk -v pattern="$pattern" 'NR > 1 && $0 ~ pattern {print}')
 }
 
-function mem_usage() {
-    # show free mem as a percentage
-    # (free * 100) / $total
-    free -m | awk 'NR==2{printf "%.0f%%", $3*100/$2}'
+mem_usage() {
+    free -m | awk 'NR==2 {printf "%.0f%%\n", ($2 > 0 ? $3*100/$2 : 0)}'
 }
 
-function cpu_usage() {
-    # show user,sys,iowait metrics
-    # %user + %sys + %iowait
-    mpstat -u 1 1 | tail -n 1 | awk '{printf "%.0f%%\n", $3+$5+$6}'
+cpu_usage() {
+    local cpu user nice system idle iowait irq softirq steal rest
+    local cpu2 user2 nice2 system2 idle2 iowait2 irq2 softirq2 steal2 rest2
+    local total idle_all total2 idle_all2 totald idled
 
+    read -r cpu user nice system idle iowait irq softirq steal rest </proc/stat
+    sleep 1
+    read -r cpu2 user2 nice2 system2 idle2 iowait2 irq2 softirq2 steal2 rest2 </proc/stat
+
+    idle_all=$((idle + iowait))
+    total=$((user + nice + system + idle + iowait + irq + softirq + steal))
+    idle_all2=$((idle2 + iowait2))
+    total2=$((user2 + nice2 + system2 + idle2 + iowait2 + irq2 + softirq2 + steal2))
+
+    totald=$((total2 - total))
+    idled=$((idle_all2 - idle_all))
+
+    if [ "$totald" -le 0 ]; then
+        echo "0%"
+        return 0
+    fi
+
+    awk -v totald="$totald" -v idled="$idled" 'BEGIN {printf "%.0f%%\n", (totald - idled) * 100 / totald}'
 }
 
-function claude_session_limits() {
-    # show claude session limits (daily/weekly)
-    token=$(jq -r '.claudeAiOauth.accessToken' "$HOME/.claude/.credentials.json")
+claude_session_limits() {
+    local creds token response
 
-    curl -fsS --compressed --max-time 15 \
+    creds="$HOME/.claude/.credentials.json"
+    if [ ! -r "$creds" ]; then
+        echo "N/A"
+        return 0
+    fi
+
+    if ! command -v jq >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
+        echo "N/A"
+        return 0
+    fi
+
+    token=$(jq -r '.claudeAiOauth.accessToken // empty' "$creds" 2>/dev/null) || true
+    if [ -z "$token" ]; then
+        echo "N/A"
+        return 0
+    fi
+
+    response=$(curl -fsS --compressed --max-time 10 \
         https://api.anthropic.com/api/oauth/usage \
         -H "Authorization: Bearer $token" \
-        -H "anthropic-beta: oauth-2025-04-20" |
-        jq -r '"◴ \(.five_hour.utilization) ▦ \(.seven_day.utilization)"'
+        -H "anthropic-beta: oauth-2025-04-20" 2>/dev/null) || {
+        echo "N/A"
+        return 0
+    }
+
+    printf '%s\n' "$response" | jq -r '
+        if .five_hour.utilization != null and .seven_day.utilization != null then
+            "◴ \(.five_hour.utilization) ▦ \(.seven_day.utilization)"
+        else
+            "N/A"
+        end
+    ' 2>/dev/null || echo "N/A"
 }
 
-while getopts "bBtdmcsl" opt; do
-    case ${opt} in b)
-        battery
-        ;;
-
-    B)
-        bandwidth "$@"
-        ;;
-    d)
-        shift
-        disk_usage "$@"
-        ;;
-    t)
-        shift
-        temperature "$@"
-        ;;
-    m)
-        shift
-        mem_usage
-        ;;
-    c)
-        shift
-        cpu_usage
-        ;;
-    s)
-        shift
-        default_ssid
-        ;;
-    l)
-        shift
-        claude_session_limits
-        ;;
-    *)
-        usage
-        exit 1
-        ;;
-    esac
-
-done
+cmd="${1:-}"
+case "$cmd" in
+-b) battery ;;
+-B) shift; bandwidth "$@" ;;
+-d) shift; disk_usage "$@" ;;
+-t) shift; temperature "$@" ;;
+-m) mem_usage ;;
+-c) cpu_usage ;;
+-s) default_ssid ;;
+-l) claude_session_limits ;;
+-h | --help | "") usage; [ -n "$cmd" ] || exit 1 ;;
+*)
+    echo "Unknown command: $cmd" >&2
+    usage >&2
+    exit 1
+    ;;
+esac

@@ -1,16 +1,14 @@
-base_dir: /home/sato/.local/share/lexiflow
 ai_api_key_env: DEEPSEEK_API_KEY
 ai_model: deepseek-v4-flash
+base_dir: /home/sato/.local/share/lexiflow
 base_url: https://api.deepseek.com
-# ai_api_key_env: OLLAMA_API_KEY
-# ai_model: llama3.2-fast:latest
-# base_url:  http://127.0.0.1:11434/v1
 conversion_rate: 0.0
 currency_receive_country: ''
 currency_segment: ''
 currency_send_country: us
 date_format: '%Y-%m-%d'
 display_currency: USD
+edit_mode: vi
 file_manager: ''
 invoice_currency: USD
 invoice_theme: blue

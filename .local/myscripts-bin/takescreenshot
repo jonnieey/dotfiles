@@ -1,46 +1,101 @@
-#!/bin/bash
-DIR="$HOME/Pictures/screenshots/"
-[ ! -d "$DIR" ] && mkdir -p "$DIR"
-name=$(date +"%Y-%m-%d-%H%M%S")
-extension=".png"
-fullname="$name$extension"
+#!/usr/bin/env bash
+set -euo pipefail
 
-full_window_screenshot(){
-    #Capture the screenshot of the current active window
-    import -window "$(xdotool getactivewindow)" "$DIR$fullname"
-}
+dir="${HOME}/Pictures/screenshots"
+mkdir -p "$dir"
 
-part_window_screenshot(){
-    #Capture the selected part
-    import "$DIR$fullname"
-}
+filename="$(date +'%Y-%m-%d-%H%M%S').png"
+filepath="${dir}/${filename}"
 
 usage() {
-    echo "Usage: $0 [-w|-p]"
-    echo " -w Full window screenshot"
-    echo " -p Window screenshot"
-    return 1
+  cat <<'EOF'
+Usage: takescreenshot [OPTION]
+  -f  Capture the full screen
+  -w  Capture the active window
+  -p  Capture a selected region
+  -h  Show this help
+EOF
 }
 
-if [ $# -eq 0 ]; then
-  usage
+die() {
+  echo "Error: $*" >&2
+  exit 1
+}
+
+require() {
+  command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"
+}
+
+capture_fullscreen() {
+  require import
+  import -window root "$filepath"
+}
+
+capture_window() {
+  require import
+  require xdotool
+  local window_id
+  window_id="$(xdotool getactivewindow)"
+  import -window "$window_id" "$filepath"
+}
+
+capture_region() {
+  require import
+  import "$filepath"
+}
+
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send "Screenshot saved" "$filepath"
+  fi
+}
+
+if [[ $# -eq 0 ]]; then
+  usage >&2
   exit 1
 fi
 
-while getopts "wp" opt; do
-    case "${opt}" in 
-        w) shift
-            full_window_screenshot
-            ;;
-        p) shift
-            part_window_screenshot
-            ;;
-        *)
-            usage
-            exit 1
-    esac
+action=""
+while getopts ":fwph" opt; do
+  case "$opt" in
+    f)
+      [[ -n "$action" ]] && { usage >&2; exit 1; }
+      action="fullscreen"
+      ;;
+    w)
+      [[ -n "$action" ]] && { usage >&2; exit 1; }
+      action="window"
+      ;;
+    p)
+      [[ -n "$action" ]] && { usage >&2; exit 1; }
+      action="region"
+      ;;
+    h)
+      usage
+      exit 0
+      ;;
+    *)
+      usage >&2
+      exit 1
+      ;;
+  esac
 done
 
+shift $((OPTIND - 1))
+if [[ $# -ne 0 || -z "$action" ]]; then
+  usage >&2
+  exit 1
+fi
 
+case "$action" in
+  fullscreen) capture_fullscreen ;;
+  window) capture_window ;;
+  region) capture_region ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac
 
-
+echo "$filepath"
+notify

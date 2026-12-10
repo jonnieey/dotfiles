@@ -82,22 +82,22 @@ cleanup_journal() {
     run sudo journalctl --vacuum-time=14d
 }
 
-# cleanup_python() {
-#     log "Python caches"
-#
-#     find "$HOME" \
-#         -type d \
-#         \( \
-#         -name "__pycache__" \
-#         -o -name ".pytest_cache" \
-#         -o -name ".mypy_cache" \
-#         -o -name ".ruff_cache" \
-#         -o -name ".hypothesis" \
-#         \) \
-#         -prune \
-#         -exec rm -rf {} +
-# }
-#
+cleanup_python() {
+    log "Python caches"
+
+    find "$HOME" \
+        -type d \
+        \( \
+        -name "__pycache__" \
+        -o -name ".pytest_cache" \
+        -o -name ".mypy_cache" \
+        -o -name ".ruff_cache" \
+        -o -name ".hypothesis" \
+        \) \
+        -prune \
+        -exec rm -rf {} +
+}
+
 cleanup_pip() {
     command -v pip >/dev/null && run pip cache purge || true
     command -v pip3 >/dev/null && run pip3 cache purge || true

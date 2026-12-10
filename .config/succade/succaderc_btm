@@ -5,14 +5,11 @@ height = 16
 areas = 16
 width = 1366
 line-width = 2
+font = "Inconsolata Nerd Font Mono:style=Bold:size=11"
 background = "#000000"
 foreground = "#ffffff"
 line-color = "#555555"
-font = "Iosevka Term:style=Semibold:size=11"
-foreground = "#ffffff"
-background = "#000000"
-line-color = "#555555"
-bottom=true
+bottom = true
 
 [bottomrightbar]
 name = "LEMONBAR"
@@ -22,7 +19,7 @@ areas = 16
 width = 1440
 line-width = 2
 left = 1366
-font = "Iosevka Term:style=Semibold:size=11"
+font = "Inconsolata Nerd Font Mono:style=Bold:size=11"
 foreground = "#ffffff"
 background = "#000000"
 line-color = "#555555"
@@ -60,7 +57,7 @@ command = "sb-modules -b"
 interval = 3
 
 [network]
-command="sb-modules -B -u KB -t 1 "
+command = "sb-modules -B -u KB -t 1"
 interval = 1
 margin = 5
 

@@ -20,13 +20,13 @@ date=$(date +"%Y-%m-%d")
 # url=$(grep -e  "http\|https\|ftp\|ftp\|mailto\|www " | rofi -i -dmenu -p "Choose url:" -w "$WINDOWID") || exit
 
 todo() {
-    urls=$(echo "$1" | rofi -dmenu -multi-select -l 5 -p "Go") || exit
+    urls=$(echo "$1" | rofi -dmenu -theme-str 'listview { columns: 1; }' -multi-select -l 5 -p "Go") || exit
     readarray -t urlsarray <<<"$urls"
-    option=$(echo -e "yank\nDownload\nGo-to" | rofi -dmenu -i -l 4 -p "Option") || exit
+    option=$(echo -e "yank\nDownload\nGo-to" | rofi -dmenu -theme-str 'listview { columns: 1; }' -i -l 4 -p "Option") || exit
 
     case "$option" in
     "Go-to")
-        browser=$(echo -e "qutebrowser\nqutebrowser-private\nw3m\nchrome" | rofi -dmenu -i -l 6 -p "Browser") || exit
+        browser=$(echo -e "qutebrowser\nqutebrowser-private\nw3m\nchrome" | rofi -dmenu -theme-str 'listview { columns: 1; }' -i -l 6 -p "Browser") || exit
         case "$browser" in
         "qutebrowser") qutebrowser "${urlsarray[0]}" ;;
         "qutebrowser-private") $PRIVBROWSER "${urlsarray[0]}" ;;
@@ -35,7 +35,7 @@ todo() {
         esac
         ;;
     "yank")
-        clipboard=$(echo -e "primary\nclipboard\nyoutube-dl-audio\nyoutube-dl-video" | rofi -dmenu -i -l 6 -p "Clipboard") || exit
+        clipboard=$(echo -e "primary\nclipboard\nyoutube-dl-audio\nyoutube-dl-video" | rofi -dmenu -theme-str 'listview { columns: 1; }' -i -l 6 -p "Clipboard") || exit
         case "$clipboard" in
         "primary") echo "${urlsarray[0]}" | xclip ;;
         "clipboard") echo "${urlsarray[0]}" | xclip -selection clipboard ;;
@@ -44,7 +44,7 @@ todo() {
         esac
         ;;
     "Download")
-        downloaders=$(echo -e "aria2p\nyoutube-dl\ndropbox\ndrive\n" | rofi -dmenu -i -l 4 -p "Downloader") || exit
+        downloaders=$(echo -e "aria2p\nyoutube-dl\ndropbox\ndrive\n" | rofi -dmenu -theme-str 'listview { columns: 1; }' -i -l 4 -p "Downloader") || exit
         case "$downloaders" in
         "aria2p")
             for url in "${urlsarray[@]}"; do
@@ -57,7 +57,7 @@ todo() {
             done
             ;;
         "dropbox" | "drive")
-            client=$(echo -e "Natalie\nChynna\nVictor\nOthers" | rofi -dmenu -i -l 3 -p "Client") || exit
+            client=$(echo -e "Natalie\nChynna\nVictor\nOthers" | rofi -dmenu -theme-str 'listview { columns: 1; }' -i -l 3 -p "Client") || exit
             mkdir -p ~/Downloads/Dropbox/"$client" && cd "$_"
             for url in "${urlsarray[@]}"; do
                 if [[ "$downloaders" == "dropbox" ]]; then
@@ -77,10 +77,10 @@ todo() {
 while getopts "hoc" o; do case "${o}" in
     h) printf "Optional arguments for custom use:\\n  -c: copy\\n  -o: xdg-open\\n  -h: Show this message\\n" && exit 1 ;;
     o)
-        chosen="$(echo "$urls" | rofi -dmenu -i -p 'Follow which url?' -l 10)"
+        chosen="$(echo "$urls" | rofi -dmenu -theme-str 'listview { columns: 1; }' -i -p 'Follow which url?' -l 10)"
         setsid xdg-open "$chosen" >/dev/null 2>&1 &
         ;;
-    # c) echo "$urls" | rofi -dmenu -i -p 'Copy url' -l 10 | tr -d '\n' | xclip -selection clipboard ;;
+    # c) echo "$urls" | rofi -dmenu -theme-str 'listview { columns: 1; }' -i -p 'Copy url' -l 10 | tr -d '\n' | xclip -selection clipboard ;;
     c) todo "$urls" ;;
     *) echo "Invalid option" && exit 1 ;;
     esac done
