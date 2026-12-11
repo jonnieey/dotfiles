@@ -1,0 +1,32 @@
+[idle]
+suspend_after = 600.0
+check_interval = 30.0
+blocked_check_interval = 5.0
+resume_holdoff = 45.0
+
+[lock]
+lock_after = 300.0
+command = ["slock"]
+process = "slock"
+block_fullscreen = true
+block_audio = false
+block_inhibitors = true
+block_processes = []
+
+[media]
+block_audio = true
+block_fullscreen = true
+ignore_audio_nodes = ["Loopback", "snd_aloop", ".monitor", "monitor"]
+
+[suspend]
+expect_locked = true
+command = ["systemctl", "suspend"]
+notify = true
+notify_seconds = 10.0
+check_logind = true
+
+[processes]
+block = ["claude", "opencode"]
+match_cmdline = true
+same_uid_only = true
+ignore_cmdline = ["serve --service"]

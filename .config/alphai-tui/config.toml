@@ -1,0 +1,12 @@
+source = "yahoo"
+watchlist = [
+  "AAPL",
+  "MSFT",
+  "NVDA",
+  "BTC-USD",
+]
+every = 15
+news_open = "alphai"
+
+[keys]
+alphai = "ak_live_ZNDrGtn8iI1EfkTwtVbEyIbrv3lCQOgOCcAsejtrCNM"

@@ -26,14 +26,13 @@ reload_prog() {
 
 pkill -f "kitty --class spterm"
 reload_prog sxhkd
-reload_prog dunst -c ~/.config/dunst/dunstrc
-redshift -x
-run_program redshift-gtk
+# reload_prog dunst -c ~/.config/dunst/dunstrc
 run_program warpd
 kill_process pomopyc
 run_program pomopyd
 kill_process kegelpyc
 run_program kegelpyd
+run_program fastcompmgr
 run_program ~/.fehbg
 run_program idle-suspend
 run_program batsignal -n BAT0,BAT1 -q -b -i -e -m 30 -f 95 -w 40 -c 15 -d 5 -D 'notify-send "SUSPEND IN 30 SECONDS\nPLUG IN CHARGER"; sleep 30; grep -q 1 /sys/class/power_supply/AC/online || systemctl suspend'
