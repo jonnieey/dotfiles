@@ -75,7 +75,7 @@ export FZF_DEFAULT_OPTS=" \
 --color=selected-bg:#494d64 \
 --multi"
 
-export PATH=/home/sato/bin:$PATH
+export PATH=$HOME/bin:$PATH
 export DOCKER_HOST=unix:///run/user/1000/docker.sock
 eval "$(fnm env --use-on-cd --shell zsh)"
 

@@ -72,3 +72,8 @@ Downloads/archpack/st-flexipatch/st
 
 .config/libreoffice/4/user/uno_packages/cache
 
+
+.config/libreoffice/4/user/registrymodifications.xcu
+.config/vimsheet/vimsheet.log
+.config/mpd/
+.config/ncmpcpp/

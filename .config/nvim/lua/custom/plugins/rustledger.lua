@@ -1,6 +1,6 @@
 return {
   {
-    dir = '/home/sato/.IT/linux/ledger/rustledger',
+    dir = '~/.IT/linux/ledger/rustledger',
     ft = { 'beancount' },
     opts = {
       bin = 'rledger',

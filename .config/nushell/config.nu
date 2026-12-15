@@ -28,18 +28,18 @@ $env.config.history.max_size = 10000
 $env.config.use_kitty_protocol = true
 
 
-$env.CARGO_HOME = '/home/sato/.cargo'
+$env.CARGO_HOME = ($env.HOME | path join .cargo)
 
 use std/util "path add"
 path add "~/.local/bin"
-path add "/home/sato/bin"
-path add "/home/sato/go/bin"
+path add ($env.HOME | path join bin)
+path add ($env.HOME | path join go/bin)
 path add "~/.local/myscripts-bin"
 path add ($env.CARGO_HOME | path join "bin")
 
 $env.PATH = ($env.PATH | uniq)
 $env.PAGER = 'less -R'
-$env.PRIVATE_BROWSER = 'qutebrowser -T -C /home/sato/.config/qutebrowser/config-priv.py '
+$env.PRIVATE_BROWSER = $"qutebrowser -T -C ($env.HOME)/.config/qutebrowser/config-priv.py "
 $env.TERM = 'kitty'
 $env.EDITOR = 'nvim'
 

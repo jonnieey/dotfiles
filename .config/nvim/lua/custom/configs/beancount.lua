@@ -10,7 +10,7 @@ require('beancount').setup {
   complete_payee_narration = true, -- Include payees/narrations
 
   -- Files & paths
-  main_bean_file = '/home/sato/Documents/Finances/main.beancount', -- Path to main beancount file
+  main_bean_file = vim.fn.expand('~/Documents/Finances/main.beancount'), -- Path to main beancount file
   python_path = 'python', -- Python executable path
 
   -- Diagnostics & warnings

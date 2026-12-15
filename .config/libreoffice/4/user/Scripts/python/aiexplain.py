@@ -12,7 +12,7 @@ import uno
 #   DeepSeek: "deepseek-chat"
 # ------------------------------------------------------------------
 MODEL = "deepseek-chat"
-LLM = "/home/sato/.local/bin/llm"
+LLM = os.path.expanduser("~/.local/bin/llm")
 
 SYSTEM_PROMPT = "Concisely explain what the selected text means in plain language."
 
