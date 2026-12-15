@@ -1,0 +1,87 @@
+/* dmenu-style bottom bar using the colours of material.rasi */
+
+* {
+    font: "Inconsolata Nerd Font Mono 12";
+    base03: #546E7A;
+    base07: #FFFFFF;
+    base0B: #C3E88D;
+    base0D: #82AAFF;
+    base0F: #FF5370;
+    spacing: 0;
+    background-color: transparent;
+    text-color: @base07;
+}
+
+window {
+    location: south;
+    anchor: south;
+    y-offset: -16px;
+    width: 100%;
+    padding: 1px 0px;
+    border: 1px 0px 0px 0px;
+    border-color: @base0D;
+    border-radius: 0px;
+    transparency: "real";
+    background-color: #263238CC; /* base00 at 80% opacity, as in material.rasi */
+}
+
+mainbox {
+    orientation: horizontal;
+    children: [ inputbar, listview ];
+    spacing: 5px;
+}
+
+inputbar {
+    expand: false;
+    children: [ entry ];
+}
+
+entry {
+    expand: false;
+    width: 10em;
+    padding: 0px 5px;
+    text-color: @base07;
+    placeholder: "";
+}
+
+listview {
+    layout: horizontal;
+    lines: 1000;
+    spacing: 5px;
+    scrollbar: false;
+}
+
+element {
+    padding: 0px 3px;
+    highlight: bold underline;
+    children: [ element-text ];
+}
+
+element-text {
+    background-color: inherit;
+    text-color: inherit;
+}
+
+element normal, element alternate {
+    background-color: transparent;
+}
+
+element selected {
+    background-color: @base0D;
+}
+
+element normal normal, element alternate normal {
+    text-color: @base07;
+}
+
+element selected normal {
+    text-color: #263238; /* base00: dark text on the blue highlight */
+}
+
+element normal urgent, element selected urgent, element alternate urgent {
+    text-color: @base0F;
+}
+
+element normal active, element selected active, element alternate active {
+    text-color: @base0B;
+}
