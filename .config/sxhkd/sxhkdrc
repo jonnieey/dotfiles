@@ -6,9 +6,9 @@
 # super + Return
 	# st
 
-# Program launcher (dmenu, bottom, lifted above the 16px bottom bar)
+# Program launcher (rofi, single bar at bottom like dmenu_run -i -b -Y 16)
 super + d
-    dmenu_run -i -b -Y 16
+    rofi -show run -disable-history -theme ~/.config/rofi/dmenu-bar-bottom.rasi
 
 # Toggle scratchpad terminal (kitty, WM instance/class "spterm")
 super + grave
