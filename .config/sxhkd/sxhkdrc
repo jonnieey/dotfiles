@@ -124,7 +124,7 @@ super + {shift+space,space}
 #   x -> WhatsApp TUI (wstui)
 #   c -> Google Chat
 super + semicolon; {e,g,w,v,m,z,x,n,c}
-	{kitty --title aerc aerc,$HOME/.dotfiles/.local/myscripts-bin/dmenu-sites,kitty w3m -B,SHELL=/bin/zsh kitty --title clifm clifm,$HOME/.dotfiles/.local/myscripts-bin/udisks-dmenu,kitty --title 'nchat' nchat -d "$HOME/.local/share/nchat/telegram",kitty --title 'nchat' $HOME/.cargo/bin/wstui,google-chat-linux}
+	{kitty --title aerc aerc,~/.dotfiles/.local/myscripts-bin/dmenu-sites,kitty w3m -B,SHELL=/bin/zsh kitty --title clifm clifm,~/.dotfiles/.local/myscripts-bin/udisks-dmenu,kitty --title 'nchat' nchat -d ~/.local/share/nchat/telegram,kitty --title 'nchat' ~/.cargo/bin/wstui,google-chat-linux}
 
 # System monitor (bottom)
 ctrl + shift + Escape
@@ -144,4 +144,4 @@ XF86MonBrightnessUp
 
 # Take screenshot: full screen / selection (pick) / focused window
 {ctrl + Print,shift + Print,Print}
-  $HOME/.dotfiles/.local/myscripts-bin/takescreenshot {-f,-p,-w}
+  ~/.dotfiles/.local/myscripts-bin/takescreenshot {-f,-p,-w}
